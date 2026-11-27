@@ -348,10 +348,16 @@
                             <h2 class="text-base font-bold text-slate-900">Mappa Comande (Ordine di Arrivo)</h2>
                             <p class="text-xs text-slate-500">Segna le comande come Concluse quando servite; i prezzi compaiono a comanda Conclusa.</p>
                         </div>
-                        <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold shrink-0">
-                            <button type="button" id="cmd-filter-active" onclick="setComandaListFilter('active')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 shadow">In Corso</button>
-                            <button type="button" id="cmd-filter-completed" onclick="setComandaListFilter('completed')" class="px-2.5 py-1 rounded-lg text-slate-600">Concluse</button>
-                            <button type="button" id="cmd-filter-all" onclick="setComandaListFilter('all')" class="px-2.5 py-1 rounded-lg text-slate-600">Tutte</button>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" onclick="printActiveComandeList()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1.5 no-print">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                <span>Stampa Comanda</span>
+                            </button>
+                            <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                                <button type="button" id="cmd-filter-active" onclick="setComandaListFilter('active')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 shadow">In Corso</button>
+                                <button type="button" id="cmd-filter-completed" onclick="setComandaListFilter('completed')" class="px-2.5 py-1 rounded-lg text-slate-600">Concluse</button>
+                                <button type="button" id="cmd-filter-all" onclick="setComandaListFilter('all')" class="px-2.5 py-1 rounded-lg text-slate-600">Tutte</button>
+                            </div>
                         </div>
                     </div>
                     <div id="comande-timeline-list" class="space-y-3 max-h-[70vh] overflow-y-auto pr-1"></div>
@@ -683,6 +689,16 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- Configurazione Link Reali Stripe & PayPal per Piano -->
+                    <details class="pt-3 border-t border-slate-100 text-xs">
+                        <summary class="cursor-pointer font-bold text-slate-700 hover:text-emerald-700 select-none">
+                            Configura Link Pagamento Reali (Stripe & PayPal)
+                        </summary>
+                        <div id="payment-links-config-box" class="mt-3 space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <!-- Popolato via JS -->
+                        </div>
+                    </details>
                 </div>
             </div>
         </section>
@@ -1373,9 +1389,9 @@
         ];
 
         const DEFAULT_ANNUAL_PLANS = [
-            { id: 'base_annual', name: 'Piano Base (1 Titolare + 2 Staff)', priceAnnual: 199, maxOwners: 1, maxStaff: 2, desc: 'Ideale per piccoli locali: 1 Titolare/Gestore e fino a 2 account Staff.' },
-            { id: 'pro_annual', name: 'Piano Pro (2 Titolari + 5 Staff)', priceAnnual: 349, maxOwners: 2, maxStaff: 5, desc: 'Per ristoranti e pizzerie strutturate: 2 Titolari e fino a 5 membri Staff.' },
-            { id: 'scale_annual', name: 'Piano Enterprise (3 Titolari + 30 Staff)', priceAnnual: 699, maxOwners: 3, maxStaff: 30, desc: 'Per grandi locali o gruppi: 3 Titolari/Amministratori e fino a 30 Staff.' }
+            { id: 'base_annual', name: 'Piano Base (1 Titolare + 2 Staff)', priceAnnual: 199, maxOwners: 1, maxStaff: 2, stripeUrl: '', paypalUrl: '', desc: 'Ideale per piccoli locali: 1 Titolare/Gestore e fino a 2 account Staff.' },
+            { id: 'pro_annual', name: 'Piano Pro (2 Titolari + 5 Staff)', priceAnnual: 349, maxOwners: 2, maxStaff: 5, stripeUrl: '', paypalUrl: '', desc: 'Per ristoranti e pizzerie strutturate: 2 Titolari e fino a 5 membri Staff.' },
+            { id: 'scale_annual', name: 'Piano Enterprise (3 Titolari + 30 Staff)', priceAnnual: 699, maxOwners: 3, maxStaff: 30, stripeUrl: '', paypalUrl: '', desc: 'Per grandi locali o gruppi: 3 Titolari/Amministratori e fino a 30 Staff.' }
         ];
 
         const DEFAULT_TEAM_MEMBERS = [
@@ -1494,6 +1510,7 @@
             });
             updateSaaSUI();
             renderAll();
+            handlePaymentReturnFromUrl();
             initSupabaseCloudSession();
         }
 
@@ -2149,7 +2166,32 @@
         function startSubscriptionCheckout(provider) {
             const lim = getCurrentPlanLimits();
             const label = provider === 'paypal' ? 'PayPal' : 'Stripe';
-            showToast(`Connessione a ${label} per "${lim.plan.name}" (${formatEuro(lim.plan.priceAnnual)}/anno) pronta: collega le tue API live su Vercel/Supabase per incassare!`, 'success');
+            const targetUrl = provider === 'paypal'
+                ? (lim.plan.paypalUrl || '').trim()
+                : (lim.plan.stripeUrl || '').trim();
+
+            if (targetUrl && (targetUrl.startsWith('http://') || targetUrl.startsWith('https://'))) {
+                showToast(`Reindirizzamento al checkout sicuro ${label} per "${lim.plan.name}"...`, 'success');
+                setTimeout(() => {
+                    window.location.href = targetUrl;
+                }, 600);
+                return;
+            }
+
+            showToast(`Incolla prima il tuo Link di Pagamento ${label} per "${lim.plan.name}" in "Configura Link Pagamento Reali" qui sotto!`, 'warning');
+        }
+
+        function handlePaymentReturnFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const paidPlan = params.get('payment_success');
+            if (!paidPlan) return;
+            const found = state.annualPlans.find(p => p.id === paidPlan);
+            if (found) {
+                state.plan = found.id;
+                saveState();
+                showToast(`Pagamento confermato! Piano "${found.name}" attivato sul tuo account.`, 'success');
+            }
+            window.history.replaceState({}, document.title, window.location.pathname);
         }
 
         function renderAccountView() {
@@ -2236,6 +2278,23 @@
                 shopifySelect.innerHTML = state.annualPlans.map(p =>
                     `<option value="${p.id}" ${p.id === state.plan ? 'selected' : ''}>${p.name} (€${p.priceAnnual}/anno)</option>`
                 ).join('');
+            }
+
+            const linksConfigBox = document.getElementById('payment-links-config-box');
+            if (linksConfigBox) {
+                const returnHint = `${window.location.origin}${window.location.pathname}?payment_success=ID_PIANO`;
+                linksConfigBox.innerHTML = `
+                    <p class="text-[11px] text-slate-500">
+                        Incolla qui i Link di Pagamento creati su Stripe e PayPal. URL di ritorno post-pagamento: <code class="bg-white px-1 py-0.5 rounded border text-[10px]">${returnHint}</code>
+                    </p>
+                    ${state.annualPlans.map((p, idx) => `
+                        <div class="p-2.5 bg-white rounded-lg border border-slate-200 space-y-1.5">
+                            <div class="font-bold text-slate-800">${p.name} (€${p.priceAnnual}/anno) — ID: <span class="font-mono text-[10px] text-slate-500">${p.id}</span></div>
+                            <input type="url" value="${p.stripeUrl || ''}" onchange="updateAnnualPlan(${idx}, 'stripeUrl', this.value.trim())" placeholder="Link Stripe (es. https://buy.stripe.com/...)" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5">
+                            <input type="url" value="${p.paypalUrl || ''}" onchange="updateAnnualPlan(${idx}, 'paypalUrl', this.value.trim())" placeholder="Link PayPal (es. https://www.paypal.com/webapps/billing/...)" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5">
+                        </div>
+                    `).join('')}
+                `;
             }
 
             const plansContainer = document.getElementById('annual-plans-list');
@@ -3555,6 +3614,18 @@
             renderComandaView();
         }
 
+        function printActiveComandeList() {
+            const visibleCmds = state.comande
+                .filter(c => state.comandaListFilter === 'all' || c.status === state.comandaListFilter)
+                .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+            if (visibleCmds.length === 0) {
+                showToast('Nessuna comanda presente nella vista corrente da stampare.', 'warning');
+                return;
+            }
+            printThermalComanda(visibleCmds[0].id);
+        }
+
         function renderComandaView() {
             const selectedDests = Array.isArray(state.draftComanda.destinations) ? state.draftComanda.destinations : ['Tutti'];
 
@@ -3730,7 +3801,7 @@
                                     <div class="flex items-center gap-2 no-print">
                                         <button onclick="printThermalComanda('${cmd.id}')" class="text-xs text-slate-700 hover:text-slate-950 font-bold px-2.5 py-1 rounded-lg bg-slate-200/70 hover:bg-slate-200 flex items-center gap-1">
                                             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                                            <span>Stampa</span>
+                                            <span>Stampa Comanda</span>
                                         </button>
                                         ${!isCompleted ? `
                                             <button onclick="markComandaCompleted('${cmd.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition">
