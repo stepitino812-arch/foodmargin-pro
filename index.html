@@ -512,7 +512,7 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- VIEW 6: TEAM, ABBONAMENTO ANNUALE & PAGAMENTI (STRIPE/PAYPAL/SHOPIFY) -->
+        <!-- VIEW 6: TEAM, ABBONAMENTO ANNUALE & PAGAMENTI (PAYPAL / SHOPIFY) -->
         <!-- ========================================================= -->
         <section id="view-account" class="hidden flex-col gap-6">
             <!-- RIGA 1: GESTIONE UTENTI & POSTI (TITOLARI E STAFF) + SWITCH UTENTE LOGGATO -->
@@ -644,7 +644,7 @@
                 </div>
             </div>
 
-            <!-- RIGA 2: PIANI ANNUALI (POSTI TITOLARI/STAFF CONFIGURABILI) & PAGAMENTO STRIPE / PAYPAL / SHOPIFY -->
+            <!-- RIGA 2: PIANI ANNUALI (POSTI TITOLARI/STAFF CONFIGURABILI) & PAGAMENTO PAYPAL / SHOPIFY -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
                     <div class="flex items-center justify-between">
@@ -660,29 +660,29 @@
                 <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                     <div>
                         <h3 class="font-bold text-slate-900 text-base">Pagamento & Attivazione Abbonamento</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Scegli il metodo di pagamento per sottoscrivere o rinnovare l'abbonamento selezionato.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Scegli il metodo di pagamento tra PayPal (con carta o conto PayPal) e Shopify.</p>
                     </div>
 
                     <div id="checkout-summary-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
                         <!-- Popolato via JS -->
                     </div>
 
-                    <!-- Pulsanti Checkout Stripe & PayPal -->
+                    <!-- Pulsanti Checkout PayPal & Shopify -->
                     <div class="space-y-2.5">
-                        <button type="button" onclick="startSubscriptionCheckout('stripe')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-                            <i data-lucide="credit-card" class="w-4 h-4"></i>
-                            <span>Paga Abbonamento con Carta / Stripe</span>
-                        </button>
                         <button type="button" onclick="startSubscriptionCheckout('paypal')" class="w-full bg-[#0070ba] hover:bg-[#005ea6] text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
                             <i data-lucide="wallet" class="w-4 h-4"></i>
-                            <span>Paga Abbonamento con PayPal</span>
+                            <span>Paga Abbonamento con PayPal / Carta</span>
+                        </button>
+                        <button type="button" onclick="startSubscriptionCheckout('shopify')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                            <span>Acquista Abbonamento su Shopify</span>
                         </button>
                     </div>
 
                     <div class="pt-3 border-t border-slate-100 space-y-2">
-                        <label class="block text-xs font-bold text-slate-700">Oppure attiva tramite Ordine Shopify:</label>
+                        <label class="block text-xs font-bold text-slate-700">Hai già acquistato su Shopify? Inserisci il numero ordine:</label>
                         <div class="flex gap-2">
-                            <input type="text" id="shopify-order-code" placeholder="es. #SHOP-1048" class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2">
+                            <input type="text" id="shopify-order-code" placeholder="es. #1048 o #SHOP-1048" class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2">
                             <select id="shopify-plan-select" class="text-xs sm:text-sm border border-slate-300 rounded-xl px-2.5 py-2 bg-white"></select>
                             <button type="button" onclick="activateShopifyOrder()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
                                 Attiva
@@ -690,10 +690,10 @@
                         </div>
                     </div>
 
-                    <!-- Configurazione Link Reali Stripe & PayPal per Piano -->
-                    <details class="pt-3 border-t border-slate-100 text-xs">
+                    <!-- Configurazione Link Reali PayPal & Shopify per Piano -->
+                    <details class="pt-3 border-t border-slate-100 text-xs" open>
                         <summary class="cursor-pointer font-bold text-slate-700 hover:text-emerald-700 select-none">
-                            Configura Link Pagamento Reali (Stripe & PayPal)
+                            Configura Link Pagamento Reali (PayPal & Shopify)
                         </summary>
                         <div id="payment-links-config-box" class="mt-3 space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                             <!-- Popolato via JS -->
@@ -1389,9 +1389,9 @@
         ];
 
         const DEFAULT_ANNUAL_PLANS = [
-            { id: 'base_annual', name: 'Piano Base (1 Titolare + 2 Staff)', priceAnnual: 199, maxOwners: 1, maxStaff: 2, stripeUrl: '', paypalUrl: '', desc: 'Ideale per piccoli locali: 1 Titolare/Gestore e fino a 2 account Staff.' },
-            { id: 'pro_annual', name: 'Piano Pro (2 Titolari + 5 Staff)', priceAnnual: 349, maxOwners: 2, maxStaff: 5, stripeUrl: '', paypalUrl: '', desc: 'Per ristoranti e pizzerie strutturate: 2 Titolari e fino a 5 membri Staff.' },
-            { id: 'scale_annual', name: 'Piano Enterprise (3 Titolari + 30 Staff)', priceAnnual: 699, maxOwners: 3, maxStaff: 30, stripeUrl: '', paypalUrl: '', desc: 'Per grandi locali o gruppi: 3 Titolari/Amministratori e fino a 30 Staff.' }
+            { id: 'base_annual', name: 'Piano Base (1 Titolare + 2 Staff)', priceAnnual: 199, maxOwners: 1, maxStaff: 2, paypalUrl: '', shopifyUrl: '', desc: 'Ideale per piccoli locali: 1 Titolare/Gestore e fino a 2 account Staff.' },
+            { id: 'pro_annual', name: 'Piano Pro (2 Titolari + 5 Staff)', priceAnnual: 349, maxOwners: 2, maxStaff: 5, paypalUrl: '', shopifyUrl: '', desc: 'Per ristoranti e pizzerie strutturate: 2 Titolari e fino a 5 membri Staff.' },
+            { id: 'scale_annual', name: 'Piano Enterprise (3 Titolari + 30 Staff)', priceAnnual: 699, maxOwners: 3, maxStaff: 30, paypalUrl: '', shopifyUrl: '', desc: 'Per grandi locali o gruppi: 3 Titolari/Amministratori e fino a 30 Staff.' }
         ];
 
         const DEFAULT_TEAM_MEMBERS = [
@@ -1489,6 +1489,7 @@
                         annualPlans: (parsed.annualPlans && parsed.annualPlans.length) ? parsed.annualPlans.map((p, idx) => ({
                             maxOwners: DEFAULT_ANNUAL_PLANS[idx]?.maxOwners || 1,
                             maxStaff: DEFAULT_ANNUAL_PLANS[idx]?.maxStaff || 2,
+                            shopifyUrl: '',
                             ...p
                         })) : JSON.parse(JSON.stringify(DEFAULT_ANNUAL_PLANS)),
                         teamMembers: (parsed.teamMembers && parsed.teamMembers.length) ? parsed.teamMembers : JSON.parse(JSON.stringify(DEFAULT_TEAM_MEMBERS)),
@@ -2072,7 +2073,7 @@
             quota.textContent = `${planTitle} • Team: ${ownersUsed}/${maxO} Tit. | ${staffUsed}/${maxS} Staff`;
             btnUpgrade.textContent = 'Team & Pagamenti';
         }
-        // --- 9E. TEAM (TITOLARI/STAFF), ABBONAMENTO ANNUALE & PAGAMENTI STRIPE/PAYPAL/SHOPIFY ---
+        // --- 9E. TEAM (TITOLARI/STAFF), ABBONAMENTO ANNUALE & PAGAMENTI PAYPAL / SHOPIFY ---
         function getCurrentPlanLimits() {
             const p = state.annualPlans.find(pl => pl.id === state.plan) || state.annualPlans[0];
             return {
@@ -2165,10 +2166,10 @@
 
         function startSubscriptionCheckout(provider) {
             const lim = getCurrentPlanLimits();
-            const label = provider === 'paypal' ? 'PayPal' : 'Stripe';
+            const label = provider === 'paypal' ? 'PayPal' : 'Shopify';
             const targetUrl = provider === 'paypal'
                 ? (lim.plan.paypalUrl || '').trim()
-                : (lim.plan.stripeUrl || '').trim();
+                : (lim.plan.shopifyUrl || '').trim();
 
             if (targetUrl && (targetUrl.startsWith('http://') || targetUrl.startsWith('https://'))) {
                 showToast(`Reindirizzamento al checkout sicuro ${label} per "${lim.plan.name}"...`, 'success');
@@ -2178,7 +2179,7 @@
                 return;
             }
 
-            showToast(`Incolla prima il tuo Link di Pagamento ${label} per "${lim.plan.name}" in "Configura Link Pagamento Reali" qui sotto!`, 'warning');
+            showToast(`Incolla prima il tuo Link di Pagamento ${label} per "${lim.plan.name}" in "Configura Link Pagamento Reali (PayPal & Shopify)" qui sotto!`, 'warning');
         }
 
         function handlePaymentReturnFromUrl() {
@@ -2285,13 +2286,13 @@
                 const returnHint = `${window.location.origin}${window.location.pathname}?payment_success=ID_PIANO`;
                 linksConfigBox.innerHTML = `
                     <p class="text-[11px] text-slate-500">
-                        Incolla qui i Link di Pagamento creati su Stripe e PayPal. URL di ritorno post-pagamento: <code class="bg-white px-1 py-0.5 rounded border text-[10px]">${returnHint}</code>
+                        Incolla qui i tuoi link di pagamento <strong>PayPal</strong> e <strong>Shopify</strong> per ciascun piano. URL di ritorno post-pagamento: <code class="bg-white px-1 py-0.5 rounded border text-[10px]">${returnHint}</code>
                     </p>
                     ${state.annualPlans.map((p, idx) => `
                         <div class="p-2.5 bg-white rounded-lg border border-slate-200 space-y-1.5">
                             <div class="font-bold text-slate-800">${p.name} (€${p.priceAnnual}/anno) — ID: <span class="font-mono text-[10px] text-slate-500">${p.id}</span></div>
-                            <input type="url" value="${p.stripeUrl || ''}" onchange="updateAnnualPlan(${idx}, 'stripeUrl', this.value.trim())" placeholder="Link Stripe (es. https://buy.stripe.com/...)" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5">
                             <input type="url" value="${p.paypalUrl || ''}" onchange="updateAnnualPlan(${idx}, 'paypalUrl', this.value.trim())" placeholder="Link PayPal (es. https://www.paypal.com/webapps/billing/...)" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5">
+                            <input type="url" value="${p.shopifyUrl || ''}" onchange="updateAnnualPlan(${idx}, 'shopifyUrl', this.value.trim())" placeholder="Link Prodotto Shopify (es. https://tuonegozio.myshopify.com/products/...)" class="w-full text-[11px] border border-slate-300 rounded-lg px-2.5 py-1.5">
                         </div>
                     `).join('')}
                 `;
