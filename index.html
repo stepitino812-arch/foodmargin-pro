@@ -1481,6 +1481,7 @@
                         userProfile: { ...state.userProfile, ...(parsed.userProfile || {}) }
                     };
                 } catch (e) {
+                    console.warn('Errore lettura dati locali, ripristino configurazione predefinita:', e);
                     resetToDefaults();
                 }
             } else {
@@ -1672,13 +1673,20 @@
             if (!supabaseClient || !cloudSession.organizationId) return;
             clearTimeout(cloudSession.syncTimer);
             cloudSession.syncTimer = setTimeout(async () => {
-                await supabaseClient
-                    .from('organization_state')
-                    .upsert({
-                        organization_id: cloudSession.organizationId,
-                        app_data: payload,
-                        updated_at: new Date().toISOString()
-                    });
+                try {
+                    const { error } = await supabaseClient
+                        .from('organization_state')
+                        .upsert({
+                            organization_id: cloudSession.organizationId,
+                            app_data: payload,
+                            updated_at: new Date().toISOString()
+                        });
+                    if (error) {
+                        console.warn('Sincronizzazione Cloud in pausa:', error.message);
+                    }
+                } catch (err) {
+                    console.warn('Errore di rete durante il salvataggio Cloud:', err);
+                }
             }, 800);
         }
 
