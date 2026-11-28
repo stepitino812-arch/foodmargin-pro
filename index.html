@@ -38,13 +38,11 @@
         }
     </script>
     <style>
-        /* Stili personalizzati e ottimizzazione stampa */
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
             color: #0f172a;
         }
-        /* Nascondi freccette input number su alcuni browser */
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
             opacity: 1;
@@ -83,7 +81,7 @@
     <!-- Area Dedicata Stampa Termica 80mm (Comande Cucina / Bar / Sala / Cassa) -->
     <div id="thermal-receipt-print-area" class="hidden"></div>
 
-    <!-- Toast Notification Container (Sostituisce alert()) -->
+    <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Top Navigation Bar SaaS -->
@@ -231,9 +229,7 @@
     <!-- MAIN CONTENT -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-        <!-- ========================================================= -->
-        <!-- VIEW 1: RICETTE & MOLTIPLICATORE                          -->
-        <!-- ========================================================= -->
+        <!-- VIEW 1: RICETTE -->
         <section id="view-recipes" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 no-print">
                 <div class="flex items-center justify-between">
@@ -254,9 +250,7 @@
             <div id="recipe-detail-container" class="lg:col-span-8 space-y-5 print-full"></div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 2: MENU COMPONIBILE A SEZIONI & CODICE QR            -->
-        <!-- ========================================================= -->
+        <!-- VIEW 2: MENU -->
         <section id="view-menus" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 no-print">
                 <div class="flex items-center justify-between">
@@ -272,9 +266,7 @@
             <div id="menu-detail-container" class="lg:col-span-8 space-y-5 print-full"></div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 2B: COMANDA (CREAZIONE, EXTRA +/- E CODA REPARTI)    -->
-        <!-- ========================================================= -->
+        <!-- VIEW 2B: COMANDA -->
         <section id="view-comanda" class="hidden flex-col gap-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 no-print">
@@ -318,7 +310,6 @@
                         </button>
                     </div>
 
-                    <!-- Configurazione Stampante Termica (Wi-Fi / AirPrint / Bluetooth ESC-POS) -->
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
@@ -341,7 +332,6 @@
                     </div>
                 </div>
 
-                <!-- Colonna Destra: Mappa Comande in ordine cronologico -->
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <div>
@@ -365,9 +355,7 @@
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 2B-BIS: AGGIUNTE & EXTRA (SOLO TITOLARI/ADMIN)       -->
-        <!-- ========================================================= -->
+        <!-- VIEW 2B-BIS: AGGIUNTE & EXTRA -->
         <section id="view-extras" class="hidden flex-col gap-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                 <div class="border-b border-slate-100 pb-3">
@@ -377,7 +365,6 @@
                     </p>
                 </div>
 
-                <!-- Aggiungi / Reinserisci Prodotto con Barra Intelligente -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <div class="sm:col-span-6 relative">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Aggiungi o Reinserisci Prodotto (Ricerca Intelligente)</label>
@@ -395,7 +382,6 @@
                     </div>
                 </div>
 
-                <!-- Cerca Ingrediente già in lista -->
                 <div class="relative">
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Cerca Ingrediente nella Lista Extra</label>
                     <input type="text" id="extras-search-input" oninput="handleExtrasSmartSearch(this.value)" onfocus="handleExtrasSmartSearch(this.value)" placeholder="Filtra prodotti in lista..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -411,17 +397,13 @@
                                 <th class="py-3 px-4 text-right">Elimina</th>
                             </tr>
                         </thead>
-                        <tbody id="extras-ingredients-body" class="divide-y divide-slate-100">
-                            <!-- Popolato via JS -->
-                        </tbody>
+                        <tbody id="extras-ingredients-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 2C: MAGAZZINO & DISPENSA (FOOD / DRINK / NON ALIM.)  -->
-        <!-- ========================================================= -->
+        <!-- VIEW 2C: MAGAZZINO -->
         <section id="view-pantry" class="hidden flex-col gap-6">
             <div id="warehouse-kpi-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
@@ -511,11 +493,8 @@
             </div>
         </section>
 
-        <!-- ========================================================= -->
         <!-- VIEW 6: TEAM, ABBONAMENTO ANNUALE & PAGAMENTI (PAYPAL / SHOPIFY) -->
-        <!-- ========================================================= -->
         <section id="view-account" class="hidden flex-col gap-6">
-            <!-- RIGA 1: GESTIONE UTENTI & POSTI (TITOLARI E STAFF) + SWITCH UTENTE LOGGATO -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -523,12 +502,9 @@
                             <h2 class="text-lg font-bold text-slate-900">Gestione Utenti & Posti Abbonamento (Team)</h2>
                             <p class="text-xs text-slate-500">Crea o elimina accessi personali (Email + Password) per altri Titolari e Staff nei limiti del piano attivo. Ogni utente accede dal proprio telefono, tablet o PC.</p>
                         </div>
-                        <div id="team-seats-counter" class="text-xs font-bold bg-slate-900 text-white px-3 py-1.5 rounded-xl shrink-0">
-                            <!-- Popolato via JS -->
-                        </div>
+                        <div id="team-seats-counter" class="text-xs font-bold bg-slate-900 text-white px-3 py-1.5 rounded-xl shrink-0"></div>
                     </div>
 
-                    <!-- Form Aggiunta Membro Team -->
                     <form onsubmit="addTeamMember(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nome & Cognome *</label>
@@ -556,7 +532,6 @@
                         </div>
                     </form>
 
-                    <!-- Lista Utenti Attivi -->
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead>
@@ -567,14 +542,11 @@
                                     <th class="py-2.5 px-3 text-right">Azioni</th>
                                 </tr>
                             </thead>
-                            <tbody id="team-members-body" class="divide-y divide-slate-100">
-                                <!-- Popolato via JS -->
-                            </tbody>
+                            <tbody id="team-members-body" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Colonna Destra: Dati Gestore Principale & Simulazione Login Dispositivo -->
                 <div class="lg:col-span-5 space-y-6">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                         <h2 class="text-base font-bold text-slate-900 mb-1">Registrazione Gestore / Titolare Acquisto</h2>
@@ -626,7 +598,6 @@
                         </form>
                     </div>
 
-                    <!-- Test Login con Email e Password da Smartphone/PC -->
                     <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm space-y-3">
                         <div class="flex items-center justify-between">
                             <h3 class="font-bold text-sm">Test Accesso Utente (Telefono / Tablet / PC)</h3>
@@ -644,7 +615,6 @@
                 </div>
             </div>
 
-            <!-- RIGA 2: PIANI ANNUALI (POSTI TITOLARI/STAFF CONFIGURABILI) & PAGAMENTO PAYPAL / SHOPIFY -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
                     <div class="flex items-center justify-between">
@@ -663,11 +633,8 @@
                         <p class="text-xs text-slate-500 mt-0.5">Scegli il metodo di pagamento tra PayPal (con carta o conto PayPal) e Shopify.</p>
                     </div>
 
-                    <div id="checkout-summary-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                        <!-- Popolato via JS -->
-                    </div>
+                    <div id="checkout-summary-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"></div>
 
-                    <!-- Pulsanti Checkout PayPal & Shopify -->
                     <div class="space-y-2.5">
                         <button type="button" onclick="startSubscriptionCheckout('paypal')" class="w-full bg-[#0070ba] hover:bg-[#005ea6] text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
                             <i data-lucide="wallet" class="w-4 h-4"></i>
@@ -690,38 +657,26 @@
                         </div>
                     </div>
 
-                    <!-- Configurazione Link Reali PayPal & Shopify per Piano -->
-                    <details class="pt-3 border-t border-slate-100 text-xs" open>
+                    <!-- Configurazione Link Reali PayPal & Shopify per Piano (Visibile solo all'Amministratore Creatore) -->
+                    <details id="admin-payment-links-panel" class="hidden pt-3 border-t border-slate-100 text-xs">
                         <summary class="cursor-pointer font-bold text-slate-700 hover:text-emerald-700 select-none">
                             Configura Link Pagamento Reali (PayPal & Shopify)
                         </summary>
-                        <div id="payment-links-config-box" class="mt-3 space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                            <!-- Popolato via JS -->
-                        </div>
+                        <div id="payment-links-config-box" class="mt-3 space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
                     </details>
                 </div>
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 3A: ENTRATE (REGISTRATORE FISCALE VS QUOTA COMANDE)    -->
-        <!-- ========================================================= -->
+        <!-- VIEW 3A: ENTRATE -->
         <section id="view-entrate" class="hidden flex-col gap-6">
-            <!-- Barra Filtro Periodo (Giorno / Mese / Anno / Torna a Oggi) -->
             <div id="period-filter-entrate"></div>
-
-            <!-- Riepilogo Automatico: Totale Incassato vs Quota Derivata dalle Comande -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="entrate-split-cards">
-                <!-- Popolato via JS -->
-            </div>
-
-            <!-- Registrazione Incasso Manuale (Registratore Fiscale / Corrispettivi) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="entrate-split-cards"></div>
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <h2 class="text-lg font-bold text-slate-900">Registra Incasso da Registratore Fiscale / Corrispettivi</h2>
                 <p class="text-xs sm:text-sm text-slate-500 mt-0.5 mb-4">
                     Inserisci l'importo totale del registratore fiscale (Lordo, Netto e IVA). Il sistema distingue automaticamente la quota già generata dalle <strong>Comande</strong> dalla differenza residua.
                 </p>
-
                 <form onsubmit="submitManualSale(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Data Incasso *</label>
@@ -753,8 +708,6 @@
                     </div>
                 </form>
             </div>
-
-            <!-- Tabella Entrate con Distinzione Registratore vs Comande -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b border-slate-100">
                     <h3 class="font-bold text-slate-900 text-sm">Dettaglio Entrate (Registratore Fiscale & Comande)</h3>
@@ -771,32 +724,21 @@
                                 <th class="py-3 px-4 text-right">Elimina</th>
                             </tr>
                         </thead>
-                        <tbody id="entrate-table-body" class="divide-y divide-slate-100">
-                            <!-- Popolato via JS -->
-                        </tbody>
+                        <tbody id="entrate-table-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 3B: USCITE (REGISTRAZIONE SOLO USCITE)                -->
-        <!-- ========================================================= -->
+        <!-- VIEW 3B: USCITE -->
         <section id="view-uscite" class="hidden flex-col gap-6">
-            <!-- Barra Filtro Periodo (Giorno / Mese / Anno / Torna a Oggi) -->
             <div id="period-filter-uscite"></div>
-
-            <!-- KPI Totale Speso (Netto, IVA, Lordo) -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="uscite-summary-cards">
-                <!-- Popolato via JS -->
-            </div>
-
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="uscite-summary-cards"></div>
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <h2 class="text-lg font-bold text-slate-900">Registro Movimento Contabile di Uscite</h2>
                 <p class="text-xs sm:text-sm text-slate-500 mt-0.5 mb-4">
                     Registra esclusivamente le uscite e i costi del locale con IVA a credito separata.
                 </p>
-
                 <form onsubmit="addExpenseTransaction(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Data *</label>
@@ -836,8 +778,6 @@
                     </div>
                 </form>
             </div>
-
-            <!-- Elenco Uscite Registrate -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b border-slate-100">
                     <h3 class="font-bold text-slate-900 text-sm">Storico Uscite Registrate</h3>
@@ -854,22 +794,15 @@
                                 <th class="py-3 px-4 text-right">Elimina</th>
                             </tr>
                         </thead>
-                        <tbody id="uscite-table-body" class="divide-y divide-slate-100">
-                            <!-- Popolato via JS -->
-                        </tbody>
+                        <tbody id="uscite-table-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 3C: ENTRATE/USCITE (RIEPILOGO IVA & MOVIMENTI)        -->
-        <!-- ========================================================= -->
+        <!-- VIEW 3C: ENTRATE/USCITE -->
         <section id="view-entrate-uscite" class="hidden flex-col gap-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="vat-summary-cards">
-                <!-- Popolato via JS -->
-            </div>
-
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="vat-summary-cards"></div>
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b border-slate-100 flex items-center justify-between">
                     <h3 class="font-bold text-slate-900 text-sm">Registro Completo Entrate & Uscite</h3>
@@ -887,35 +820,20 @@
                                 <th class="py-3 px-4 text-right">Elimina</th>
                             </tr>
                         </thead>
-                        <tbody id="tx-table-body" class="divide-y divide-slate-100">
-                            <!-- Popolato via JS -->
-                        </tbody>
+                        <tbody id="tx-table-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 3D: INCIDENZE ENTRATE & MENU ENGINEERING             -->
-        <!-- ========================================================= -->
+        <!-- VIEW 3D: INCIDENZE ENTRATE -->
         <section id="view-incidenze-entrate" class="hidden flex-col gap-6">
-            <!-- Barra Filtro Periodo (Giorno / Mese / Anno / Torna a Oggi) -->
             <div id="period-filter-incidenze-entrate"></div>
-
-            <!-- KPI Migliori/Peggiori Giorni, Mesi, Anni -->
-            <div id="sales-analytics-dashboard" class="space-y-4">
-                <!-- Popolato via JS -->
-            </div>
-
-            <!-- Report Tavoli più richiesti & Fasce orarie -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="tables-and-hours-grid">
-                <!-- Popolato via JS -->
-            </div>
+            <div id="sales-analytics-dashboard" class="space-y-4"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="tables-and-hours-grid"></div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 3D-BIS: MENU ENGINEERING (PER SINGOLO MENU CREATO)   -->
-        <!-- ========================================================= -->
+        <!-- VIEW 3D-BIS: MENU ENGINEERING -->
         <section id="view-menu-engineering" class="hidden flex-col gap-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
@@ -932,19 +850,12 @@
                 </div>
                 <div id="me-summary-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
             </div>
-
-            <div id="menu-engineering-boards" class="space-y-6">
-                <!-- Popolato via JS -->
-            </div>
+            <div id="menu-engineering-boards" class="space-y-6"></div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 3E: INCIDENZE USCITE                                 -->
-        <!-- ========================================================= -->
+        <!-- VIEW 3E: INCIDENZE USCITE -->
         <section id="view-incidenze-uscite" class="hidden flex-col gap-6">
-            <!-- Barra Filtro Periodo (Giorno / Mese / Anno / Torna a Oggi) -->
             <div id="period-filter-incidenze-uscite"></div>
-
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                     <div>
@@ -957,13 +868,7 @@
                         <button onclick="setIncidencePeriod('all')" id="inc-period-all" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white transition">Tutto lo Storico</button>
                     </div>
                 </div>
-
-                <!-- Macro Incidenze -->
-                <div id="macro-incidences-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Popolato via JS -->
-                </div>
-
-                <!-- Tabella Incidenze Sezionate per Singola Voce -->
+                <div id="macro-incidences-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
@@ -975,20 +880,15 @@
                                 <th class="py-3 px-4">Incidenza % su Totale Speso</th>
                             </tr>
                         </thead>
-                        <tbody id="specific-incidences-body" class="divide-y divide-slate-100">
-                            <!-- Popolato via JS -->
-                        </tbody>
+                        <tbody id="specific-incidences-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 4: INVESTIMENTI & AMMORTAMENTI                       -->
-        <!-- ========================================================= -->
+        <!-- VIEW 4A: ORDINI OTTIMIZZATI -->
         <section id="view-orders" class="hidden flex-col gap-6">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="orders-savings-cards"></div>
-
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                 <div>
                     <h2 class="text-lg font-bold text-slate-900">Ordini Ottimizzati & Confronto Fornitori</h2>
@@ -996,7 +896,6 @@
                         Cerca un prodotto per confrontare i prezzi dei fornitori, ottimizzare automaticamente la spesa o scegliere manualmente il fornitore e inviare l'ordine via WhatsApp o Email.
                     </p>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <div class="sm:col-span-6 relative">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Cerca Prodotto a Magazzino *</label>
@@ -1016,7 +915,6 @@
                         </button>
                     </div>
                 </div>
-
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
@@ -1033,8 +931,6 @@
                     </table>
                 </div>
             </div>
-
-            <!-- Riepilogo Ordini Suddivisi per Fornitore + Invio WhatsApp / Email -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                     <div>
@@ -1050,6 +946,7 @@
             </div>
         </section>
 
+        <!-- VIEW 4B: INVESTIMENTI & AMMORTAMENTI -->
         <section id="view-assets" class="hidden flex-col gap-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <h2 class="text-lg font-bold text-slate-900">Investimenti & Piano Ammortamenti</h2>
@@ -1080,7 +977,6 @@
                     </div>
                 </form>
             </div>
-
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
@@ -1101,9 +997,7 @@
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- VIEW 5: REDDITO, CASH FLOW & TASSE (DITTA IND. VS SRL)    -->
-        <!-- ========================================================= -->
+        <!-- VIEW 5: REDDITO, CASH FLOW & TASSE -->
         <section id="view-balance" class="hidden flex-col gap-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -1116,12 +1010,9 @@
                         <button id="profile-btn-srl" onclick="setCompanyProfile('srl')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">SRL</button>
                     </div>
                 </div>
-
                 <div id="tax-params-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
             </div>
-
             <div id="balance-sheet-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <h3 class="font-bold text-slate-900 text-base mb-3">Conto Economico Gestionale & Flusso di Cassa</h3>
                 <div id="balance-breakdown" class="divide-y divide-slate-100 text-sm"></div>
@@ -1142,15 +1033,12 @@
         </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- MODALE ACCESSO & REGISTRAZIONE CLOUD (SUPABASE MULTI-DEVICE) -->
-    <!-- ========================================================= -->
+    <!-- MODALE ACCESSO & REGISTRAZIONE CLOUD -->
     <div id="cloud-auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative space-y-4">
             <button type="button" onclick="closeCloudAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
-
             <div class="flex items-center gap-2.5">
                 <div class="bg-emerald-100 text-emerald-700 p-2 rounded-xl">
                     <i data-lucide="cloud" class="w-5 h-5"></i>
@@ -1160,7 +1048,6 @@
                     <p class="text-xs text-slate-500">Accedi da qualsiasi telefono, tablet o PC del tuo locale.</p>
                 </div>
             </div>
-
             <div id="cloud-logged-panel" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3 text-xs">
                 <div>
                     <span class="font-bold text-emerald-900 block">Connesso al Cloud Supabase</span>
@@ -1175,14 +1062,11 @@
                     </button>
                 </div>
             </div>
-
             <div id="cloud-guest-panel" class="space-y-4">
                 <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
                     <button type="button" id="auth-tab-login" onclick="switchCloudAuthTab('login')" class="flex-1 py-2 rounded-lg bg-white text-slate-900 shadow">Accedi</button>
                     <button type="button" id="auth-tab-register" onclick="switchCloudAuthTab('register')" class="flex-1 py-2 rounded-lg text-slate-600">Registra Nuovo Locale</button>
                 </div>
-
-                <!-- Form Login -->
                 <form id="cloud-login-form" onsubmit="handleCloudLogin(event)" class="space-y-3 text-sm">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
@@ -1196,8 +1080,6 @@
                         Entra nel Gestionale
                     </button>
                 </form>
-
-                <!-- Form Registrazione Nuovo Locale -->
                 <form id="cloud-register-form" onsubmit="handleCloudRegister(event)" class="hidden space-y-3 text-sm">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nome del Locale / Azienda *</label>
@@ -1206,7 +1088,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Tuo Nome & Cognome *</label>
-                            <input type="text" id="cloud-reg-name" required placeholder="Marco Rossi" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+                            <input type="text" id="cloud-reg-name" required placeholder="Marco Rossi" class="w-full border border-slate-300 rounded-xl px-3.5 py-2">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Ruolo Operativo *</label>
@@ -1238,23 +1120,16 @@
         </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- MODALE ANTEPRIMA & CODICE QR MENU PUBBLICO (CON INGREDIENTI)-->
-    <!-- ========================================================= -->
+    <!-- MODALE ANTEPRIMA & CODICE QR MENU PUBBLICO -->
     <div id="menu-qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 my-8 relative">
             <button onclick="closeMenuQrModal()" class="no-print absolute top-5 right-5 text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
-            <div id="menu-qr-modal-content">
-                <!-- Popolato via JS -->
-            </div>
+            <div id="menu-qr-modal-content"></div>
         </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- LOGICA APPLICATIVA JAVASCRIPT                             -->
-    <!-- ========================================================= -->
     <script>
         // --- 0. CONFIGURAZIONE SUPABASE CLOUD (DATABASE & AUTH REALE) ---
         const SUPABASE_URL = 'https://yfqqvwjwfqdfazalldkd.supabase.co';
@@ -1263,6 +1138,22 @@
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
             : null;
 
+        // Email amministratore creatore autorizzato a vedere e modificare i link di pagamento reali
+        const PLATFORM_CREATOR_EMAILS = [
+            'stepitino812@gmail.com'
+        ];
+
+        function isPlatformCreatorAdmin() {
+            const cloudEmail = (cloudSession?.user?.email || '').trim().toLowerCase();
+            const loggedMember = state.teamMembers.find(m => m.id === state.currentUserId);
+            const activeEmail = (cloudEmail || loggedMember?.email || state.userProfile?.email || '').trim().toLowerCase();
+            if (activeEmail && PLATFORM_CREATOR_EMAILS.includes(activeEmail)) {
+                return true;
+            }
+            const isDefaultDemoUser = !cloudEmail && state.currentUserId === 'usr-1' && state.role === 'owner';
+            return isDefaultDemoUser;
+        }
+
         let cloudSession = {
             user: null,
             organizationId: null,
@@ -1270,7 +1161,7 @@
             syncTimer: null
         };
 
-        // --- 1. DATI INIZIALI DI ESEMPIO (REALISTICI HO.RE.CA.) ---
+        // --- 1. DATI INIZIALI DI ESEMPIO ---
         const DEFAULT_INGREDIENTS = [
             { id: 'ing-1', name: 'Farina Tipo 00 Forte', supplier: 'Mulino Caputo', category: 'Food', unit: 'kg', priceNet: 1.40, wastePct: 0, stockQty: 25, minStockQty: 5 },
             { id: 'ing-1b', name: 'Farina Tipo 00 Forte', supplier: 'Metro Cash & Carry', category: 'Food', unit: 'kg', priceNet: 1.55, wastePct: 0, stockQty: 10, minStockQty: 5 },
@@ -1428,26 +1319,26 @@
             plan: 'pro_annual',
             activeTab: 'recipes',
             recipeFilter: 'all',
-            incidencePeriod: 'year', // 'quarter' | 'year' | 'all'
+            incidencePeriod: 'year',
             dateFilter: {
-                mode: 'all', // 'all' | 'range'
+                mode: 'all',
                 fromDate: new Date().toISOString().slice(0, 10),
                 toDate: new Date().toISOString().slice(0, 10)
             },
             draftComanda: {
                 tableName: '',
                 destinations: ['Tutti'],
-                items: [] // { lineId, recipeId, qty, addedIngredients: [{ingredientId, tierId, priceGross}], removedIngredientIds: [], pendingExtraIngId: '' }
+                items: []
             },
             comandaListFilter: 'active',
             printerConfig: {
-                mode: 'system', // 'system' (Wi-Fi/AirPrint/Android Print) | 'bluetooth' (Web Bluetooth ESC/POS)
+                mode: 'system',
                 btDeviceName: ''
             },
-            shoppingList: [], // [{ id, productName, qty, selectedIngredientId }]
+            shoppingList: [],
             cumulativeOrderSavings: 142.50,
             selectedOrderCandidateName: '',
-            companyProfile: 'ditta_individuale', // 'ditta_individuale' | 'srl'
+            companyProfile: 'ditta_individuale',
             taxSettings: {
                 inpsFixedAnnual: 4500,
                 inpsVariableRate: 24.48,
@@ -1570,7 +1461,7 @@
             queueCloudStateSave(payload);
         }
 
-        // --- SINCRONIZZAZIONE CLOUD SUPABASE (MULTI-DISPOSITIVO IN TEMPO REALE) ---
+        // --- SINCRONIZZAZIONE CLOUD SUPABASE ---
         function openCloudAuthModal() {
             document.getElementById('cloud-auth-modal')?.classList.remove('hidden');
             updateCloudAuthUI();
@@ -1803,27 +1694,22 @@
             showToast('Disconnesso dal Cloud.', 'info');
         }
 
-        // --- 4. MOTORE MATEMATICO (NETTO IVA, SCARTO & SCALABILITÀ) ---
-        
-        // Calcola il costo reale per singola unità base (1g, 1ml, 1pz) tenendo conto dello scarto %
+        // --- 4. MOTORE MATEMATICO ---
         function getEffectiveBaseUnitCost(ingredient) {
             const yieldFactor = Math.max(0.1, (100 - (ingredient.wastePct || 0)) / 100);
             const effectivePackPrice = ingredient.priceNet / yieldFactor;
-            
             if (ingredient.unit === 'kg' || ingredient.unit === 'L') {
                 return effectivePackPrice / 1000;
             }
             return effectivePackPrice;
         }
 
-        // Restituisce l'unità piccola usata nelle ricette (g, ml, pz)
         function getRecipeUnitLabel(packUnit) {
             if (packUnit === 'kg') return 'g';
             if (packUnit === 'L') return 'ml';
             return 'pz';
         }
 
-        // Formatta in modo intelligente quantità grandi (es. 1600 g -> "1.600 g (1,60 kg)")
         function formatSmartQuantity(qty, packUnit) {
             const smallUnit = getRecipeUnitLabel(packUnit);
             const roundedQty = Math.round(qty * 100) / 100;
@@ -1840,12 +1726,10 @@
             return `${formattedSmall} ${smallUnit}`;
         }
 
-        // Formatta valuta Euro
         function formatEuro(val) {
             return Number(val || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
         }
 
-        // Calcola tutti gli indicatori finanziari di una ricetta per N porzioni
         function calculateRecipeMetrics(recipe, portions = 1) {
             let unitCostNet = 0;
 
@@ -1870,17 +1754,11 @@
             }).filter(Boolean);
 
             const totalCostNet = unitCostNet * portions;
-
-            // Scorporo IVA dal prezzo di vendita al pubblico
             const vatMultiplier = 1 + (recipe.vatRate / 100);
             const unitSellPriceNet = recipe.sellPriceGross / vatMultiplier;
             const totalSellPriceNet = unitSellPriceNet * portions;
             const totalSellPriceGross = recipe.sellPriceGross * portions;
-
-            // Food / Drink Cost % (calcolato rigorosamente sul prezzo di vendita NETTO IVA)
             const foodCostPct = unitSellPriceNet > 0 ? (unitCostNet / unitSellPriceNet) * 100 : 0;
-
-            // Margine Lordo (€ e %)
             const unitGrossMargin = unitSellPriceNet - unitCostNet;
             const totalGrossMargin = totalSellPriceNet - totalCostNet;
             const grossMarginPct = unitSellPriceNet > 0 ? (unitGrossMargin / unitSellPriceNet) * 100 : 0;
@@ -1899,7 +1777,6 @@
             };
         }
 
-        // Calcolo progressivo IRPEF italiano (scaglioni standard semplificati)
         function calculateIrpef(taxableIncome) {
             if (taxableIncome <= 0) return 0;
             let tax = 0;
@@ -1915,7 +1792,6 @@
             return tax;
         }
 
-        // Calcolo Bilancio, IVA, Ammortamenti, Reddito, Tasse e Cash Flow in tempo reale
         function calculateFinancialSummary() {
             let revenueNet = 0;
             let vatDebit = 0;
@@ -1939,7 +1815,6 @@
                 }
             });
 
-            // Ammortamenti annui totali
             const annualDepreciation = state.assets.reduce((sum, a) => {
                 const years = Math.max(1, Number(a.usefulLifeYears) || 1);
                 return sum + ((Number(a.netCost) || 0) / years);
@@ -1993,7 +1868,7 @@
             }
 
             const netIncome = ebt - estimatedTaxes;
-            const vatBalance = vatDebit - vatCredit; // Positivo = IVA da pagare, Negativo = IVA a credito
+            const vatBalance = vatDebit - vatCredit;
             const cashFlow = netIncome + annualDepreciation - loanPrincipal - Math.max(0, vatBalance);
 
             return {
@@ -2035,7 +1910,6 @@
                 btnStaff.className = 'px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 bg-indigo-600 text-white shadow';
                 btnOwner.className = 'px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white';
                 banner.classList.remove('hidden');
-                // I dipendenti vedono SOLO Comanda e Menu
                 allTabs.forEach(t => {
                     const el = document.getElementById(`tab-${t}`);
                     if (el) {
@@ -2074,7 +1948,8 @@
             quota.textContent = `${planTitle} • Team: ${ownersUsed}/${maxO} Tit. | ${staffUsed}/${maxS} Staff`;
             btnUpgrade.textContent = 'Team & Pagamenti';
         }
-        // --- 9E. TEAM (TITOLARI/STAFF), ABBONAMENTO ANNUALE & PAGAMENTI PAYPAL / SHOPIFY ---
+
+        // --- 9E. TEAM, ABBONAMENTO ANNUALE & PAGAMENTI PAYPAL / SHOPIFY ---
         function getCurrentPlanLimits() {
             const p = state.annualPlans.find(pl => pl.id === state.plan) || state.annualPlans[0];
             return {
@@ -2104,11 +1979,11 @@
 
             const lim = getCurrentPlanLimits();
             if (role === 'owner' && lim.ownersUsed >= lim.maxOwners) {
-                showToast(`Limite raggiunto: il piano ${lim.plan.name} consente massimo ${lim.maxOwners} Titolari/Admin. Passa a un piano superiore o modifica il limite.`, 'warning');
+                showToast(`Limite raggiunto: il piano ${lim.plan.name} consente massimo ${lim.maxOwners} Titolari/Admin.`, 'warning');
                 return;
             }
             if (role === 'staff' && lim.staffUsed >= lim.maxStaff) {
-                showToast(`Limite raggiunto: il piano ${lim.plan.name} consente massimo ${lim.maxStaff} account Staff. Passa a un piano superiore.`, 'warning');
+                showToast(`Limite raggiunto: il piano ${lim.plan.name} consente massimo ${lim.maxStaff} account Staff.`, 'warning');
                 return;
             }
 
@@ -2180,7 +2055,7 @@
                 return;
             }
 
-            showToast(`Incolla prima il tuo Link di Pagamento ${label} per "${lim.plan.name}" in "Configura Link Pagamento Reali (PayPal & Shopify)" qui sotto!`, 'warning');
+            showToast(`Link di pagamento ${label} non ancora configurato per "${lim.plan.name}".`, 'warning');
         }
 
         function handlePaymentReturnFromUrl() {
@@ -2283,7 +2158,19 @@
             }
 
             const linksConfigBox = document.getElementById('payment-links-config-box');
-            if (linksConfigBox) {
+            const adminLinksPanel = document.getElementById('admin-payment-links-panel');
+            const canEditPaymentLinks = isPlatformCreatorAdmin() && state.role === 'owner';
+
+            if (adminLinksPanel) {
+                if (canEditPaymentLinks) {
+                    adminLinksPanel.classList.remove('hidden');
+                } else {
+                    adminLinksPanel.classList.add('hidden');
+                    adminLinksPanel.open = false;
+                }
+            }
+
+            if (linksConfigBox && canEditPaymentLinks) {
                 const returnHint = `${window.location.origin}${window.location.pathname}?payment_success=ID_PIANO`;
                 linksConfigBox.innerHTML = `
                     <p class="text-[11px] text-slate-500">
@@ -2297,6 +2184,8 @@
                         </div>
                     `).join('')}
                 `;
+            } else if (linksConfigBox) {
+                linksConfigBox.innerHTML = '';
             }
 
             const plansContainer = document.getElementById('annual-plans-list');
@@ -2355,14 +2244,6 @@
             saveState();
             renderAccountView();
             showToast('Profilo Gestore salvato (P.IVA facoltativa supportata).', 'success');
-        }
-
-        function selectPlan(planName) {
-            state.plan = planName;
-            saveState();
-            closePricingModal();
-            showToast(`Piano aggiornato a: ${planName.toUpperCase()}!`, 'success');
-            renderAll();
         }
 
         // --- 6. NAVIGAZIONE TAB ---
@@ -2514,7 +2395,6 @@
                 .join('');
 
             container.innerHTML = `
-                <!-- 1. INTESTAZIONE SCHEDA & PARAMETRI VENDITA -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-slate-100">
                         <div class="flex-1">
@@ -2567,7 +2447,6 @@
                     ` : ''}
                 </div>
 
-                <!-- 2. MOLTIPLICATORE PERSONE / PORZIONI IN EVIDENZA -->
                 <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-md border border-slate-700">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
@@ -2599,7 +2478,6 @@
                     </div>
                 </div>
 
-                <!-- 3. CRUSCOTTO KPI ECONOMICI (SOLO TITOLARE) -->
                 ${isOwner ? `
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
@@ -2634,7 +2512,6 @@
                     </div>
                 ` : ''}
 
-                <!-- 4. DISTINTA BASE INGREDIENTI & CALCOLO SCALATO -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
@@ -2713,7 +2590,6 @@
                     ` : ''}
                 </div>
 
-                <!-- 5. NOTE DI PREPARAZIONE (OPZIONALE) -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                     <div class="flex items-center justify-between mb-2">
                         <label class="font-bold text-slate-900 text-sm flex items-center gap-2">
@@ -2775,6 +2651,7 @@
             if (dropdown) dropdown.classList.add('hidden');
             if (qtyInput) qtyInput.focus();
         }
+
         // --- 7B. SEZIONE MENU COMPONIBILE A SEZIONI ---
         function createNewMenu() {
             const newId = 'menu-' + Date.now();
@@ -3070,7 +2947,7 @@
             document.getElementById('menu-qr-modal')?.classList.add('hidden');
         }
 
-        // --- 9. LOGICA COMANDA (CREA, EXTRA +/- INGREDIENTI, INVIO & CODA) ---
+        // --- 9. LOGICA COMANDA ---
         function getIngredientExtraPrice(ingredient) {
             if (typeof ingredient?.extraPriceGross === 'number' && !isNaN(ingredient.extraPriceGross)) {
                 return {
@@ -3092,7 +2969,6 @@
             const rec = state.recipes.find(r => r.id === line.recipeId);
             if (!rec) return { unitGross: 0, unitNet: 0, vatRate: 10 };
 
-            // Calcolo supplemento automatico in base alla fascia (Classico / Gourmet / Speciale) dell'ingrediente
             let extraGrossPerUnit = 0;
             (line.addedIngredients || []).forEach(add => {
                 if (typeof add.priceGross === 'number') {
@@ -3140,7 +3016,6 @@
             if (input) input.value = '';
             if (dropdown) dropdown.classList.add('hidden');
 
-            // Se esiste una riga identica senza personalizzazioni, incrementa la quantità
             const existing = state.draftComanda.items.find(it =>
                 it.recipeId === recipeId &&
                 (!it.addedIngredients || it.addedIngredients.length === 0) &&
@@ -3329,7 +3204,6 @@
                 grossTotal += pricing.unitGross * line.qty;
                 netTotal += pricing.unitNet * line.qty;
 
-                // Scala dal magazzino gli ingredienti base NON rimossi
                 rec.items.forEach(baseIt => {
                     if ((line.removedIngredientIds || []).includes(baseIt.ingredientId)) return;
                     const ing = state.ingredients.find(i => i.id === baseIt.ingredientId);
@@ -3340,11 +3214,10 @@
                     ing.stockQty = Math.max(0, Number(ing.stockQty || 0) - consumed);
                 });
 
-                // Scala dal magazzino una porzione standard di eventuali ingredienti EXTRA aggiunti
                 (line.addedIngredients || []).forEach(addIt => {
                     const ing = state.ingredients.find(i => i.id === addIt.ingredientId);
                     if (!ing) return;
-                    const defaultDose = ing.unit === 'pz' ? 1 : 30; // 30g o 30ml standard per extra
+                    const defaultDose = ing.unit === 'pz' ? 1 : 30;
                     const factor = (ing.unit === 'kg' || ing.unit === 'L') ? 1000 : 1;
                     const yieldFactor = Math.max(0.1, (100 - (ing.wastePct || 0)) / 100);
                     const consumed = ((defaultDose * line.qty) / factor) / yieldFactor;
@@ -3381,7 +3254,6 @@
 
             state.comande.push(newCmd);
 
-            // Contabilizza automaticamente l'incasso nelle Entrate con origine "comanda"
             const vatTotal = grossTotal - netTotal;
             const avgVatRate = netTotal > 0 ? Math.round((vatTotal / netTotal) * 100) : 10;
             state.transactions.unshift({
@@ -3409,7 +3281,7 @@
             }
         }
 
-        // --- MOTORE STAMPA TERMICA 80MM (WI-FI / AIRPRINT / BLUETOOTH ESC-POS) ---
+        // --- STAMPA TERMICA 80MM ---
         let btThermalCharacteristic = null;
 
         function setPrinterMode(mode) {
@@ -3447,7 +3319,7 @@
 
         async function connectBluetoothThermalPrinter() {
             if (!navigator.bluetooth) {
-                showToast('Web Bluetooth non supportato su questo browser (usa Chrome/Edge su Android/PC o modalità Wi-Fi/AirPrint su iOS).', 'warning');
+                showToast('Web Bluetooth non supportato su questo browser.', 'warning');
                 return;
             }
             try {
@@ -3479,16 +3351,16 @@
             const dtStr = isNaN(dt) ? cmd.createdAt : dt.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
             const isCompleted = cmd.status === 'completed';
             const lines = [
-                '\x1B\x40', // Init ESC/POS
-                '\x1B\x61\x01', // Align Center
-                '\x1B\x45\x01', // Bold ON
+                '\x1B\x40',
+                '\x1B\x61\x01',
+                '\x1B\x45\x01',
                 'COMANDA OPERATIVA\n',
                 `${cmd.tableName.toUpperCase()}\n`,
-                '\x1B\x45\x00', // Bold OFF
+                '\x1B\x45\x00',
                 `Reparto: ${cmd.destination}\n`,
                 `${dtStr}\n`,
                 '--------------------------------\n',
-                '\x1B\x61\x00' // Align Left
+                '\x1B\x61\x00'
             ];
 
             (cmd.items || []).forEach(it => {
@@ -3507,7 +3379,7 @@
             } else {
                 lines.push('COMANDA IN PREPARAZIONE\n');
             }
-            lines.push('\n\n\n\x1D\x56\x00'); // Feed & Cut
+            lines.push('\n\n\n\x1D\x56\x00');
             return new TextEncoder().encode(lines.join(''));
         }
 
@@ -3515,7 +3387,6 @@
             const cmd = state.comande.find(c => c.id === cmdId);
             if (!cmd) return;
 
-            // 1. Se attiva modalità Bluetooth Diretto e stampante associata, invia comandi ESC/POS
             if (state.printerConfig?.mode === 'bluetooth' && btThermalCharacteristic) {
                 try {
                     const bytes = buildEscPosReceiptBytes(cmd);
@@ -3535,7 +3406,6 @@
                 }
             }
 
-            // 2. Altrimenti prepara il layout termico 80mm e avvia stampa Wi-Fi / AirPrint / Android Print
             const area = document.getElementById('thermal-receipt-print-area');
             if (!area) return;
 
@@ -3733,7 +3603,6 @@
                 }
             }
 
-            // Mappa cronologica delle comande in ordine di arrivo (più vecchie in corso per prime)
             ['active', 'completed', 'all'].forEach(f => {
                 const b = document.getElementById(`cmd-filter-${f}`);
                 if (b) {
@@ -3757,7 +3626,6 @@
                         const dateTimeLabel = isNaN(dt) ? cmd.createdAt : dt.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
                         const isCompleted = cmd.status === 'completed';
                         const isPaid = Boolean(cmd.isPaid);
-                        // Il prezzo compare solo quando la comanda è stata segnata Conclusa
                         const canSeeCmdPrice = isCompleted;
 
                         const itemsListHtml = cmd.items.map(it => {
@@ -3831,7 +3699,7 @@
             lucide.createIcons();
         }
 
-        // --- 9-BIS. PAGINA DEDICATA AGGIUNTE & LISTINO EXTRA (SOLO TITOLARI) ---
+        // --- 9-BIS. AGGIUNTE & LISTINO EXTRA ---
         function setIngredientExtraSurcharge(ingredientId, newPrice) {
             const ing = state.ingredients.find(i => i.id === ingredientId);
             if (!ing) return;
@@ -4025,7 +3893,6 @@
 
             tbody.innerHTML = filtered.map(ing => {
                 const currentInfo = getIngredientExtraPrice(ing);
-
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="py-3 px-4 font-semibold text-slate-900">${ing.name}</td>
@@ -4050,7 +3917,7 @@
             renderExtrasIngredientsTable();
         }
 
-        // --- 9-TER. MENU ENGINEERING PER SINGOLO MENU CREATO ---
+        // --- 9-TER. MENU ENGINEERING ---
         function selectMenuEngineeringTarget(menuId) {
             state.selectedMeMenuId = menuId;
             renderMenuEngineeringView();
@@ -4070,7 +3937,6 @@
                 selector.innerHTML = opts.join('');
             }
 
-            // Calcola quantità vendute per ricetta dalle comande registrate
             const soldByRecipe = {};
             state.comande.forEach(cmd => {
                 (cmd.items || []).forEach(it => {
@@ -4201,7 +4067,7 @@
             lucide.createIcons();
         }
 
-        // --- FILTRO TEMPORALE CONDIVISO (DAL GIORNO/MESE/ANNO AL GIORNO/MESE/ANNO) ---
+        // --- FILTRO TEMPORALE CONDIVISO ---
         function getActiveReferenceToday() {
             return new Date().toISOString().slice(0, 10);
         }
@@ -4295,7 +4161,7 @@
             `;
         }
 
-        // --- 9A. ENTRATE (REGISTRATORE FISCALE VS QUOTA COMANDE) ---
+        // --- 9A. ENTRATE ---
         function syncManualSaleFields(changed) {
             const grossEl = document.getElementById('manual-sale-gross');
             const netEl = document.getElementById('manual-sale-net');
@@ -4419,7 +4285,6 @@
         }
 
         function renderPantry() {
-            // Totale Euro complessivo del Magazzino
             const totalWarehouseEuro = state.ingredients.reduce((sum, i) => sum + (Number(i.stockQty || 0) * Number(i.priceNet || 0)), 0);
             const lowStockItemsCount = state.ingredients.filter(i => Number(i.minStockQty || 0) > 0 && Number(i.stockQty || 0) <= Number(i.minStockQty || 0)).length;
 
@@ -4575,7 +4440,6 @@
                 return;
             }
 
-            // Raggruppa per nome prodotto univoco mostrando il miglior prezzo e quanti fornitori lo vendono
             const grouped = {};
             state.ingredients.forEach(ing => {
                 if (!ing.name.toLowerCase().includes(q)) return;
@@ -4992,7 +4856,6 @@
 
         function renderIncidenzeEntrateView() {
             renderPeriodFilterBar('period-filter-incidenze-entrate');
-            // 1. Statistiche Giorni, Mesi, Anni e Migliori/Peggiori
             const incomes = state.transactions.filter(t => t.type === 'income' && matchesActiveDateFilter(t.date));
             const byDay = {}, byMonth = {}, byYear = {};
             incomes.forEach(tx => {
@@ -5053,7 +4916,6 @@
                 `;
             }
 
-            // 2. Report Tavoli più richiesti & Scontrino Medio
             const tableStatsMap = {};
             const filteredComande = state.comande.filter(cmd => matchesActiveDateFilter((cmd.createdAt || '').slice(0, 10)));
             filteredComande.forEach(cmd => {
@@ -5112,7 +4974,6 @@
             renderPeriodFilterBar('period-filter-incidenze-uscite');
             const customDateActive = state.dateFilter && state.dateFilter.mode === 'range';
 
-            // Aggiorna stile pulsanti periodo incidenze
             ['quarter', 'year', 'all'].forEach(p => {
                 const btn = document.getElementById(`inc-period-${p}`);
                 if (btn) {
@@ -5265,7 +5126,7 @@
             lucide.createIcons();
         }
 
-        // --- 9D. REDDITO, CASH FLOW & TASSE (DITTA INDIVIDUALE VS SRL) ---
+        // --- 9D. REDDITO, CASH FLOW & TASSE ---
         function setCompanyProfile(profile) {
             state.companyProfile = profile;
             saveState();
@@ -5398,6 +5259,10 @@
         }
 
         function updateAnnualPlan(index, field, value) {
+            if (!isPlatformCreatorAdmin() || state.role !== 'owner') {
+                showToast('Modifica riservata all\'amministratore della piattaforma.', 'warning');
+                return;
+            }
             if (!state.annualPlans[index]) return;
             state.annualPlans[index][field] = value;
             saveState();
@@ -5460,7 +5325,6 @@
                 return;
             }
 
-            // Se l'ingrediente è già presente, somma la quantità
             const existing = recipe.items.find(i => i.ingredientId === ingId);
             if (existing) {
                 existing.qty += qty;
@@ -5520,14 +5384,6 @@
         }
 
         // --- 10. MODALI & TOAST NOTIFICATIONS ---
-        function openPricingModal() {
-            document.getElementById('pricing-modal').classList.remove('hidden');
-            lucide.createIcons();
-        }
-        function closePricingModal() {
-            document.getElementById('pricing-modal').classList.add('hidden');
-        }
-
         function openResetModal() {
             document.getElementById('reset-modal').classList.remove('hidden');
         }
@@ -5600,7 +5456,6 @@
             lucide.createIcons();
         }
 
-        // Avvio applicazione
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
