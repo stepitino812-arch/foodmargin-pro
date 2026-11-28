@@ -215,6 +215,19 @@
         </div>
     </div>
 
+    <!-- Banner Modalità Visita / Prova Guidata -->
+    <div id="visitor-demo-banner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-950 px-4 py-2 text-xs no-print">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <i data-lucide="eye" class="w-4 h-4 text-amber-700 shrink-0"></i>
+                <span>
+                    <strong>Modalità Visita:</strong> esplora pure tutte le pagine già compilate. In visita puoi testare al massimo <strong>1 comanda</strong> e <strong>1 nuova ricetta</strong>; per l'uso completo e salvataggio su Cloud <button type="button" onclick="openCloudAuthModal()" class="underline font-bold text-amber-900">registrati / accedi</button> oppure <button type="button" onclick="openAccountTab()" class="underline font-bold text-emerald-800">attiva il tuo abbonamento</button>.
+                </span>
+            </div>
+            <span id="visitor-trial-status" class="font-mono text-[11px] bg-amber-200/70 px-2.5 py-0.5 rounded-full font-bold"></span>
+        </div>
+    </div>
+
     <!-- Banner Informativo Modalità Dipendente -->
     <div id="staff-banner" class="hidden bg-indigo-50 border-b border-indigo-200 text-indigo-900 px-4 py-2.5 text-xs sm:text-sm no-print">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
@@ -1145,13 +1158,46 @@
 
         function isPlatformCreatorAdmin() {
             const cloudEmail = (cloudSession?.user?.email || '').trim().toLowerCase();
-            const loggedMember = state.teamMembers.find(m => m.id === state.currentUserId);
-            const activeEmail = (cloudEmail || loggedMember?.email || state.userProfile?.email || '').trim().toLowerCase();
-            if (activeEmail && PLATFORM_CREATOR_EMAILS.includes(activeEmail)) {
+            if (cloudEmail && PLATFORM_CREATOR_EMAILS.includes(cloudEmail)) {
                 return true;
             }
-            const isDefaultDemoUser = !cloudEmail && state.currentUserId === 'usr-1' && state.role === 'owner';
-            return isDefaultDemoUser;
+            const loggedMember = state.teamMembers.find(m => m.id === state.currentUserId);
+            if (loggedMember && !loggedMember.isVisitor && PLATFORM_CREATOR_EMAILS.includes((loggedMember.email || '').trim().toLowerCase())) {
+                return true;
+            }
+            return false;
+        }
+
+        function isVisitorSession() {
+            if (cloudSession?.user) return false;
+            const loggedMember = state.teamMembers.find(m => m.id === state.currentUserId);
+            return !loggedMember || loggedMember.id === 'usr-visitor' || Boolean(loggedMember.isVisitor);
+        }
+
+        const visitorTrial = {
+            comandeCreated: 0,
+            recipesCreated: 0,
+            maxComande: 1,
+            maxRecipes: 1
+        };
+
+        function canVisitorCreate(kind) {
+            if (!isVisitorSession()) return true;
+            if (kind === 'comanda') {
+                if (visitorTrial.comandeCreated >= visitorTrial.maxComande) {
+                    showToast('Modalità Visita: hai già testato 1 comanda. Registrati o attiva un abbonamento per continuare!', 'warning');
+                    return false;
+                }
+                return true;
+            }
+            if (kind === 'recipe') {
+                if (visitorTrial.recipesCreated >= visitorTrial.maxRecipes) {
+                    showToast('Modalità Visita: hai già creato 1 ricetta di prova. Registrati o attiva un abbonamento per l\'uso completo!', 'warning');
+                    return false;
+                }
+                return true;
+            }
+            return true;
         }
 
         let cloudSession = {
@@ -1286,6 +1332,7 @@
         ];
 
         const DEFAULT_TEAM_MEMBERS = [
+            { id: 'usr-visitor', name: 'Visitatore Ospite', email: '', password: '', role: 'owner', isPrimary: false, isVisitor: true },
             { id: 'usr-1', name: 'Marco Rossi (Gestore)', email: 'marco@ristorante-esempio.it', password: 'demo123', role: 'owner', isPrimary: true },
             { id: 'usr-2', name: 'Luca Verdi (Chef / Sala)', email: 'luca@ristorante-esempio.it', password: 'staff123', role: 'staff', isPrimary: false }
         ];
@@ -1310,7 +1357,7 @@
             extraTiers: [],
             selectedExtraPickId: '',
             selectedExtraPickName: '',
-            currentUserId: 'usr-1',
+            currentUserId: 'usr-visitor',
             selectedRecipeId: 'rec-1',
             selectedMenuId: 'menu-1',
             selectedMeMenuId: 'all',
@@ -1373,6 +1420,12 @@
                     const normalizedDests = Array.isArray(rawDraft.destinations)
                         ? rawDraft.destinations
                         : (rawDraft.destination ? [rawDraft.destination] : ['Tutti']);
+                    const mergedMembers = (parsed.teamMembers && parsed.teamMembers.length)
+                        ? parsed.teamMembers
+                        : JSON.parse(JSON.stringify(DEFAULT_TEAM_MEMBERS));
+                    if (!mergedMembers.some(m => m.id === 'usr-visitor')) {
+                        mergedMembers.unshift({ id: 'usr-visitor', name: 'Visitatore Ospite', email: '', password: '', role: 'owner', isPrimary: false, isVisitor: true });
+                    }
                     state = {
                         ...state,
                         ...parsed,
@@ -1384,7 +1437,8 @@
                             ...p,
                             paypalUrl: (p.paypalUrl && p.paypalUrl.trim()) ? p.paypalUrl.trim() : (DEFAULT_ANNUAL_PLANS[idx]?.paypalUrl || '')
                         })) : JSON.parse(JSON.stringify(DEFAULT_ANNUAL_PLANS)),
-                        teamMembers: (parsed.teamMembers && parsed.teamMembers.length) ? parsed.teamMembers : JSON.parse(JSON.stringify(DEFAULT_TEAM_MEMBERS)),
+                        teamMembers: mergedMembers,
+                        currentUserId: parsed.currentUserId || 'usr-visitor',
                         draftComanda: { tableName: '', destinations: normalizedDests, items: [], ...rawDraft, destinations: normalizedDests },
                         taxSettings: { ...state.taxSettings, ...(parsed.taxSettings || {}) },
                         userProfile: { ...state.userProfile, ...(parsed.userProfile || {}) }
@@ -1421,7 +1475,9 @@
             state.annualPlans = JSON.parse(JSON.stringify(DEFAULT_ANNUAL_PLANS));
             state.teamMembers = JSON.parse(JSON.stringify(DEFAULT_TEAM_MEMBERS));
             state.extraTiers = JSON.parse(JSON.stringify(DEFAULT_EXTRA_TIERS));
-            state.currentUserId = 'usr-1';
+            state.currentUserId = 'usr-visitor';
+            visitorTrial.comandeCreated = 0;
+            visitorTrial.recipesCreated = 0;
             state.selectedRecipeId = state.recipes[0].id;
             state.selectedMenuId = state.menus[0].id;
             state.portions = 1;
@@ -1510,7 +1566,7 @@
                 }
             } else {
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-                if (lbl) lbl.textContent = 'Accedi / Crea Locale Cloud';
+                if (lbl) lbl.textContent = isVisitorSession() ? 'Visita / Accedi' : 'Accedi / Crea Locale Cloud';
                 if (loggedPanel) loggedPanel.classList.add('hidden');
                 if (guestPanel) guestPanel.classList.remove('hidden');
                 if (roleSwitcher) roleSwitcher.classList.remove('hidden');
@@ -1554,6 +1610,8 @@
                 const m = memberships[0];
                 cloudSession.organizationId = m.organization_id;
                 cloudSession.memberRole = m.role || 'owner';
+                const matchedLocal = state.teamMembers.find(tm => (tm.email || '').toLowerCase() === userEmail);
+                if (matchedLocal) state.currentUserId = matchedLocal.id;
                 setRole(cloudSession.memberRole);
                 updateCloudAuthUI();
                 await syncCloudToLocal(false);
@@ -1612,6 +1670,8 @@
                 return;
             }
             cloudSession.user = data.user;
+            const matchedLocal = state.teamMembers.find(tm => (tm.email || '').toLowerCase() === email);
+            if (matchedLocal) state.currentUserId = matchedLocal.id;
             await loadUserOrganizationFromCloud();
             closeCloudAuthModal();
             showToast('Accesso Cloud effettuato! Dati sincronizzati.', 'success');
@@ -1678,6 +1738,14 @@
             state.userProfile.lastName = fullName.split(' ').slice(1).join(' ') || '';
             state.userProfile.managerRole = managerTitle;
             state.userProfile.email = email;
+            const existingTm = state.teamMembers.find(m => (m.email || '').toLowerCase() === email);
+            if (existingTm) {
+                state.currentUserId = existingTm.id;
+            } else {
+                const newTmId = 'usr-' + Date.now();
+                state.teamMembers.push({ id: newTmId, name: `${fullName} (${managerTitle})`, email, password, role: 'owner', isPrimary: false });
+                state.currentUserId = newTmId;
+            }
             document.getElementById('cloud-register-form')?.reset();
             saveState();
             updateCloudAuthUI();
@@ -1686,12 +1754,15 @@
         }
 
         async function signOutCloudUser() {
-            if (!supabaseClient) return;
-            await supabaseClient.auth.signOut();
+            if (supabaseClient) {
+                await supabaseClient.auth.signOut();
+            }
             cloudSession = { user: null, organizationId: null, memberRole: null, syncTimer: null };
+            state.currentUserId = 'usr-visitor';
+            saveState();
             updateCloudAuthUI();
             closeCloudAuthModal();
-            showToast('Disconnesso dal Cloud.', 'info');
+            showToast('Uscito in modalità Visita.', 'info');
         }
 
         // --- 4. MOTORE MATEMATICO ---
@@ -1931,6 +2002,8 @@
             const btnUpgrade = document.getElementById('btn-upgrade-text');
             const pantryBadge = document.getElementById('pantry-count-badge');
             const activeCmdBadge = document.getElementById('active-comande-badge');
+            const visitorBanner = document.getElementById('visitor-demo-banner');
+            const visitorStatus = document.getElementById('visitor-trial-status');
 
             if (pantryBadge) pantryBadge.textContent = state.ingredients.length;
             if (activeCmdBadge) {
@@ -1939,14 +2012,27 @@
             const currentPlanObj = state.annualPlans.find(p => p.id === state.plan) || state.annualPlans[0];
             const planTitle = currentPlanObj ? `${currentPlanObj.name} (€${currentPlanObj.priceAnnual}/anno)` : 'Abbonamento Annuale';
 
-            badge.textContent = currentPlanObj ? currentPlanObj.name : 'Piano Annuale';
-            badge.className = 'text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-            const ownersUsed = state.teamMembers.filter(m => m.role === 'owner').length;
-            const staffUsed = state.teamMembers.filter(m => m.role === 'staff').length;
+            const visitorMode = isVisitorSession();
+            if (visitorBanner) {
+                visitorBanner.classList.toggle('hidden', !visitorMode);
+            }
+            if (visitorStatus && visitorMode) {
+                const remCmd = Math.max(0, visitorTrial.maxComande - visitorTrial.comandeCreated);
+                const remRec = Math.max(0, visitorTrial.maxRecipes - visitorTrial.recipesCreated);
+                visitorStatus.textContent = `Prove visita rimaste: ${remCmd} comanda • ${remRec} ricetta`;
+            }
+
+            badge.textContent = visitorMode ? 'Modalità Visita' : (currentPlanObj ? currentPlanObj.name : 'Piano Annuale');
+            badge.className = visitorMode
+                ? 'text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                : 'text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+            const ownersUsed = state.teamMembers.filter(m => !m.isVisitor && m.role === 'owner').length;
+            const staffUsed = state.teamMembers.filter(m => !m.isVisitor && m.role === 'staff').length;
             const maxO = currentPlanObj?.maxOwners || 1;
             const maxS = currentPlanObj?.maxStaff || 2;
             quota.textContent = `${planTitle} • Team: ${ownersUsed}/${maxO} Tit. | ${staffUsed}/${maxS} Staff`;
             btnUpgrade.textContent = 'Team & Pagamenti';
+            updateCloudAuthUI();
         }
 
         // --- 9E. TEAM, ABBONAMENTO ANNUALE & PAGAMENTI PAYPAL / SHOPIFY ---
@@ -1956,8 +2042,8 @@
                 plan: p,
                 maxOwners: Number(p?.maxOwners || 1),
                 maxStaff: Number(p?.maxStaff || 2),
-                ownersUsed: state.teamMembers.filter(m => m.role === 'owner').length,
-                staffUsed: state.teamMembers.filter(m => m.role === 'staff').length
+                ownersUsed: state.teamMembers.filter(m => !m.isVisitor && m.role === 'owner').length,
+                staffUsed: state.teamMembers.filter(m => !m.isVisitor && m.role === 'staff').length
             };
         }
 
@@ -2097,7 +2183,8 @@
 
             const teamBody = document.getElementById('team-members-body');
             if (teamBody) {
-                teamBody.innerHTML = state.teamMembers.map(m => `
+                const visibleMembers = state.teamMembers.filter(m => !m.isVisitor);
+                teamBody.innerHTML = visibleMembers.map(m => `
                     <tr class="hover:bg-slate-50">
                         <td class="py-2.5 px-3 font-semibold text-slate-900">
                             ${m.name}
@@ -3177,6 +3264,7 @@
         }
 
         function submitComanda(shouldPrint = false) {
+            if (!canVisitorCreate('comanda')) return;
             const tableInput = document.getElementById('comanda-table-input');
             const tableName = (tableInput?.value || state.draftComanda.tableName || '').trim();
             if (!tableName) {
@@ -3268,6 +3356,9 @@
 
             state.draftComanda = { tableName: '', destinations: [...selectedDests], items: [] };
             if (tableInput) tableInput.value = '';
+            if (isVisitorSession()) {
+                visitorTrial.comandeCreated += 1;
+            }
             saveState();
             renderComandaView();
 
@@ -3511,7 +3602,7 @@
             const hintEl = document.getElementById('comanda-dest-hint');
             if (hintEl) {
                 if (selectedDests.length === 0) {
-                    hintEl.innerHTML = '<span class="text-rose-600 font-semibold">Seleziona almeno una destinazione di invio.</span>';
+                    hintEl.innerHTML = '<span class="text-rose-600 font-semibold">Seleziona almeno una destinazione di invio comanda.</span>';
                 } else if (selectedDests.length === 1 && selectedDests[0] === 'Inside') {
                     hintEl.innerHTML = 'Modalità <strong>Inside</strong>: resta nel sistema senza invio ai reparti; il totale comparirà quando la comanda sarà segnata <strong>Conclusa</strong>.';
                 } else {
@@ -5278,6 +5369,7 @@
         }
 
         function createNewRecipe() {
+            if (!canVisitorCreate('recipe')) return;
             const newId = 'rec-' + Date.now();
             const defaultIng = state.ingredients[0];
             const newRecipe = {
@@ -5294,6 +5386,9 @@
             state.recipes.unshift(newRecipe);
             state.selectedRecipeId = newId;
             state.portions = 1;
+            if (isVisitorSession()) {
+                visitorTrial.recipesCreated += 1;
+            }
             saveState();
             renderRecipesView();
             showToast('Nuova scheda creata! Personalizza ingredienti e prezzo.', 'success');
