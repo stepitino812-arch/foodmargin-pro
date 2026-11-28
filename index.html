@@ -1188,6 +1188,7 @@
         }
 
         function isTrialActive() {
+            if (isPlatformCreatorAdmin()) return false;
             return isRegisteredUser() && state.subscriptionStatus === 'trial' && getTrialRemainingMs() > 0;
         }
 
@@ -1206,7 +1207,11 @@
         }
 
         function checkAndEnforceTrialExpiration() {
-            if (isPlatformCreatorAdmin()) return;
+            if (isPlatformCreatorAdmin()) {
+                state.subscriptionStatus = 'active';
+                state.trialStartedAt = null;
+                return;
+            }
             if (isRegisteredUser() && state.subscriptionStatus === 'trial' && getTrialRemainingMs() <= 0) {
                 state.subscriptionStatus = 'expired';
                 state.currentUserId = 'usr-visitor';
@@ -1665,7 +1670,10 @@
                     state.teamMembers.push(matchedLocal);
                 }
                 state.currentUserId = matchedLocal.id;
-                if (state.subscriptionStatus === 'visitor') {
+                if (isPlatformCreatorAdmin()) {
+                    state.subscriptionStatus = 'active';
+                    state.trialStartedAt = null;
+                } else if (state.subscriptionStatus === 'visitor') {
                     state.subscriptionStatus = 'trial';
                     if (!state.trialStartedAt) state.trialStartedAt = new Date().toISOString();
                 }
@@ -1747,9 +1755,12 @@
                 state.teamMembers.push(matchedLocal);
             }
             state.currentUserId = matchedLocal.id;
-            if (state.subscriptionStatus === 'visitor') {
+            if (isPlatformCreatorAdmin()) {
+                state.subscriptionStatus = 'active';
+                state.trialStartedAt = null;
+            } else if (state.subscriptionStatus === 'visitor') {
                 state.subscriptionStatus = 'trial';
-                if (!state.trialStartedAt) state.trialStartedAt = new Date().toISOString();
+                state.trialStartedAt = new Date().toISOString();
             }
             await loadUserOrganizationFromCloud();
             checkAndEnforceTrialExpiration();
@@ -1825,8 +1836,13 @@
                 isPrimary: true
             });
             state.currentUserId = newTmId;
-            state.subscriptionStatus = 'trial';
-            state.trialStartedAt = new Date().toISOString();
+            if (isPlatformCreatorAdmin()) {
+                state.subscriptionStatus = 'active';
+                state.trialStartedAt = null;
+            } else {
+                state.subscriptionStatus = 'trial';
+                state.trialStartedAt = new Date().toISOString();
+            }
 
             document.getElementById('cloud-register-form')?.reset();
             saveState();
@@ -2146,9 +2162,11 @@
             const staffUsed = state.teamMembers.filter(m => !m.isVisitor && m.role === 'staff').length;
             const maxO = currentPlanObj?.maxOwners || 1;
             const maxS = currentPlanObj?.maxStaff || 2;
-            quota.textContent = hasPaidSubscription()
-                ? `${planTitle} • Team: ${ownersUsed}/${maxO} Tit. | ${staffUsed}/${maxS} Staff`
-                : (trialMode ? `Prova Gratuita (${formatRemainingTrial(getTrialRemainingMs())})` : 'Visitatore (Sola Lettura)');
+            quota.textContent = isPlatformCreatorAdmin()
+                ? `Accesso Illimitato Admin • Team: ${ownersUsed}/${maxO} Tit. | ${staffUsed}/${maxS} Staff`
+                : (hasPaidSubscription()
+                    ? `${planTitle} • Team: ${ownersUsed}/${maxO} Tit. | ${staffUsed}/${maxS} Staff`
+                    : (trialMode ? `Prova Gratuita (${formatRemainingTrial(getTrialRemainingMs())})` : 'Visitatore (Sola Lettura)'));
             btnUpgrade.textContent = 'Team & Pagamenti';
             updateCloudAuthUI();
         }
