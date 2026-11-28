@@ -1066,7 +1066,16 @@
                     <span class="font-bold text-emerald-900 block">Connesso al Cloud Supabase</span>
                     <span id="cloud-user-email-display" class="text-emerald-800 font-mono"></span>
                 </div>
-                <div class="flex gap-2">
+                <form onsubmit="handleChangeAccountPassword(event)" class="pt-2 border-t border-emerald-200/80 space-y-2">
+                    <label class="block font-bold text-emerald-950">Cambia Password Account</label>
+                    <div class="flex gap-2">
+                        <input type="password" id="new-account-password" minlength="6" required placeholder="Nuova password (min. 6 car.)" class="flex-1 text-xs border border-emerald-300 rounded-xl px-3 py-1.5 bg-white text-slate-900">
+                        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-3 py-1.5 rounded-xl shrink-0">
+                            Aggiorna
+                        </button>
+                    </div>
+                </form>
+                <div class="flex gap-2 pt-1">
                     <button type="button" onclick="syncCloudToLocal(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl">
                         Sincronizza Ora
                     </button>
@@ -1159,18 +1168,28 @@
             'stepitino812@gmail.com'
         ];
 
+        // Email tester QA: si comporta da vero utente registrato in prova 3 giorni e alla scadenza riavvia automaticamente un nuovo ciclo di 3 giorni
+        const PLATFORM_QA_TESTER_EMAILS = [
+            'primus812@yahoo.it'
+        ];
+
         const TRIAL_DURATION_MS = 3 * 24 * 60 * 60 * 1000; // 3 giorni esatti
 
-        function isPlatformCreatorAdmin() {
+        function getActiveUserEmail() {
             const cloudEmail = (cloudSession?.user?.email || '').trim().toLowerCase();
-            if (cloudEmail && PLATFORM_CREATOR_EMAILS.includes(cloudEmail)) {
-                return true;
-            }
-            const loggedMember = state.teamMembers.find(m => m.id === state.currentUserId);
-            if (loggedMember && !loggedMember.isVisitor && PLATFORM_CREATOR_EMAILS.includes((loggedMember.email || '').trim().toLowerCase())) {
-                return true;
-            }
-            return false;
+            if (cloudEmail) return cloudEmail;
+            const loggedMember = state.teamMembers.find(m => m.id === state.currentUserId && !m.isVisitor);
+            return (loggedMember?.email || '').trim().toLowerCase();
+        }
+
+        function isPlatformCreatorAdmin() {
+            const activeEmail = getActiveUserEmail();
+            return Boolean(activeEmail && PLATFORM_CREATOR_EMAILS.includes(activeEmail));
+        }
+
+        function isQaTesterUser() {
+            const activeEmail = getActiveUserEmail();
+            return Boolean(activeEmail && PLATFORM_QA_TESTER_EMAILS.includes(activeEmail));
         }
 
         function isRegisteredUser() {
@@ -1210,6 +1229,15 @@
             if (isPlatformCreatorAdmin()) {
                 state.subscriptionStatus = 'active';
                 state.trialStartedAt = null;
+                return;
+            }
+            if (isQaTesterUser()) {
+                if (state.subscriptionStatus !== 'active') {
+                    if (state.subscriptionStatus !== 'trial' || getTrialRemainingMs() <= 0) {
+                        state.subscriptionStatus = 'trial';
+                        state.trialStartedAt = new Date().toISOString();
+                    }
+                }
                 return;
             }
             if (isRegisteredUser() && state.subscriptionStatus === 'trial' && getTrialRemainingMs() <= 0) {
@@ -1866,6 +1894,34 @@
             closeCloudAuthModal();
             renderAll();
             showToast('Uscito in modalità Visitatore Navigatore.', 'info');
+        }
+
+        async function handleChangeAccountPassword(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-account-password');
+            const newPassword = (input?.value || '').trim();
+            if (newPassword.length < 6) {
+                showToast('La nuova password deve avere almeno 6 caratteri.', 'warning');
+                return;
+            }
+
+            const activeEmail = getActiveUserEmail();
+            const localMember = state.teamMembers.find(m => !m.isVisitor && (m.email || '').trim().toLowerCase() === activeEmail);
+            if (localMember) {
+                localMember.password = newPassword;
+            }
+
+            if (supabaseClient && cloudSession?.user) {
+                const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+                if (error) {
+                    showToast('Errore aggiornamento password Cloud: ' + error.message, 'warning');
+                    return;
+                }
+            }
+
+            if (input) input.value = '';
+            saveState();
+            showToast('Password aggiornata con successo!', 'success');
         }
 
         // --- 4. MOTORE MATEMATICO ---
