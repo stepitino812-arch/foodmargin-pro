@@ -1389,9 +1389,9 @@
         ];
 
         const DEFAULT_ANNUAL_PLANS = [
-            { id: 'base_annual', name: 'Piano Base (1 Titolare + 2 Staff)', priceAnnual: 199, maxOwners: 1, maxStaff: 2, paypalUrl: '', shopifyUrl: '', desc: 'Ideale per piccoli locali: 1 Titolare/Gestore e fino a 2 account Staff.' },
-            { id: 'pro_annual', name: 'Piano Pro (2 Titolari + 5 Staff)', priceAnnual: 349, maxOwners: 2, maxStaff: 5, paypalUrl: '', shopifyUrl: '', desc: 'Per ristoranti e pizzerie strutturate: 2 Titolari e fino a 5 membri Staff.' },
-            { id: 'scale_annual', name: 'Piano Enterprise (3 Titolari + 30 Staff)', priceAnnual: 699, maxOwners: 3, maxStaff: 30, paypalUrl: '', shopifyUrl: '', desc: 'Per grandi locali o gruppi: 3 Titolari/Amministratori e fino a 30 Staff.' }
+            { id: 'base_annual', name: 'BASE (1 Titolare + 2 Staff)', priceAnnual: 199, maxOwners: 1, maxStaff: 2, paypalUrl: 'https://www.paypal.com/webapps/billing/plans/subscribe?plan_id=P-0TH25977RX4114745NME3L3Q', shopifyUrl: '', desc: 'Ideale per piccoli locali: 1 Titolare/Gestore e fino a 2 account Staff.' },
+            { id: 'pro_annual', name: 'PRO+ (2 Titolari + 5 Staff)', priceAnnual: 349, maxOwners: 2, maxStaff: 5, paypalUrl: 'https://www.paypal.com/webapps/billing/plans/subscribe?plan_id=P-2B069379G9798215YNME3PCI', shopifyUrl: '', desc: 'Per ristoranti e pizzerie strutturate: 2 Titolari e fino a 5 membri Staff.' },
+            { id: 'scale_annual', name: 'PRO+ PREMIUM (3 Titolari + 30 Staff)', priceAnnual: 699, maxOwners: 3, maxStaff: 30, paypalUrl: 'https://www.paypal.com/webapps/billing/plans/subscribe?plan_id=P-98H86678N8639235NNME3QQY', shopifyUrl: '', desc: 'Per grandi locali o gruppi: 3 Titolari/Amministratori e fino a 30 Staff.' }
         ];
 
         const DEFAULT_TEAM_MEMBERS = [
@@ -1490,7 +1490,8 @@
                             maxOwners: DEFAULT_ANNUAL_PLANS[idx]?.maxOwners || 1,
                             maxStaff: DEFAULT_ANNUAL_PLANS[idx]?.maxStaff || 2,
                             shopifyUrl: '',
-                            ...p
+                            ...p,
+                            paypalUrl: (p.paypalUrl && p.paypalUrl.trim()) ? p.paypalUrl.trim() : (DEFAULT_ANNUAL_PLANS[idx]?.paypalUrl || '')
                         })) : JSON.parse(JSON.stringify(DEFAULT_ANNUAL_PLANS)),
                         teamMembers: (parsed.teamMembers && parsed.teamMembers.length) ? parsed.teamMembers : JSON.parse(JSON.stringify(DEFAULT_TEAM_MEMBERS)),
                         draftComanda: { tableName: '', destinations: normalizedDests, items: [], ...rawDraft, destinations: normalizedDests },
