@@ -373,6 +373,165 @@
             </div>
         </section>
 
+        <!-- VIEW 6: TEAM, ABBONAMENTO & PAGAMENTI -->
+        <section id="view-account" class="hidden flex-col gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Colonna Sinistra: Dati Gestore & Team -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900">Profilo Gestore & Dati Fiscali</h2>
+                                <p class="text-xs text-slate-500">La Partita IVA è facoltativa. I dati restano collegati al tuo abbonamento.</p>
+                            </div>
+                            <span id="current-logged-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                Attivo: —
+                            </span>
+                        </div>
+                        <form onsubmit="saveUserProfile(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome *</label>
+                                <input type="text" id="acc-firstname" required class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Cognome *</label>
+                                <input type="text" id="acc-lastname" required class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Ruolo Operativo</label>
+                                <select id="acc-manager-role" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                                    <option value="Titolare / Proprietario">Titolare / Proprietario</option>
+                                    <option value="Direttore / Manager">Direttore / Manager</option>
+                                    <option value="Chef / Capo Cucina">Chef / Capo Cucina</option>
+                                    <option value="Bar Manager / Dipendente">Bar Manager / Dipendente</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+                                <input type="email" id="acc-email" required class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Telefono / WhatsApp</label>
+                                <input type="tel" id="acc-phone" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Partita IVA (opzionale)</label>
+                                <input type="text" id="acc-vat" placeholder="Facoltativa" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Indirizzo Attività</label>
+                                <input type="text" id="acc-address" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                            </div>
+                            <div class="sm:col-span-2 flex justify-end pt-1">
+                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
+                                    Salva Profilo Gestore
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Membri del Team & Account Multi-Ruolo</h3>
+                                <p class="text-xs text-slate-500">Crea accessi separati per Titolari e Staff secondo i limiti del tuo piano.</p>
+                            </div>
+                            <span id="team-seats-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                                Titolari: 0/1 • Staff: 0/2
+                            </span>
+                        </div>
+
+                        <form onsubmit="addTeamMember(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs items-end">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Nome *</label>
+                                <input type="text" id="tm-name" required placeholder="es. Giulia" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Email *</label>
+                                <input type="email" id="tm-email" required placeholder="giulia@locale.it" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Password *</label>
+                                <input type="text" id="tm-password" minlength="4" required placeholder="Min. 4 car." class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                            </div>
+                            <div class="flex gap-1.5 items-end">
+                                <div class="flex-1">
+                                    <label class="block font-semibold text-slate-700 mb-1">Ruolo</label>
+                                    <select id="tm-role" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-white">
+                                        <option value="staff">Staff</option>
+                                        <option value="owner">Titolare</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-3 py-2 rounded-lg h-[34px] shrink-0">
+                                    + Aggiungi
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 uppercase">
+                                        <th class="py-2.5 px-3">Nome</th>
+                                        <th class="py-2.5 px-3">Credenziali</th>
+                                        <th class="py-2.5 px-3">Ruolo</th>
+                                        <th class="py-2.5 px-3 text-right">Azioni</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="team-members-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonna Destra: Piani Annuali, Checkout PayPal / Shopify -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Piani di Abbonamento Annuali</h3>
+                                <p id="active-plan-label" class="text-xs font-semibold text-emerald-700 mt-0.5">—</p>
+                            </div>
+                        </div>
+
+                        <div id="annual-plans-list" class="space-y-3"></div>
+
+                        <div id="checkout-summary-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5"></div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button type="button" onclick="startSubscriptionCheckout('paypal')" class="bg-[#0070ba] hover:bg-[#005ea6] text-white font-bold text-xs py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="credit-card" class="w-4 h-4"></i>
+                                <span>Paga con PayPal / Carta</span>
+                            </button>
+                            <button type="button" onclick="startSubscriptionCheckout('shopify')" class="bg-[#95bf47] hover:bg-[#7ea639] text-slate-950 font-bold text-xs py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                <span>Paga su Shopify</span>
+                            </button>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 space-y-2 text-xs">
+                            <label class="block font-bold text-slate-700">Hai già acquistato su Shopify? Inserisci il codice ordine:</label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="shopify-order-code" placeholder="es. #1042" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                                <select id="shopify-plan-select" class="border border-slate-300 rounded-xl px-2.5 py-2 bg-white"></select>
+                                <button type="button" onclick="activateShopifyOrder()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-xl shrink-0">
+                                    Attiva
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pannello configurazione link pagamento (visibile SOLO all'admin piattaforma) -->
+                        <details id="admin-payment-links-panel" class="hidden pt-3 border-t border-slate-200">
+                            <summary class="cursor-pointer text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">
+                                Configura Link Pagamento Reali (PayPal & Shopify) — Solo Admin
+                            </summary>
+                            <div id="payment-links-config-box" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs"></div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- VIEW 7: REGISTRO UTENTI (VISIBILE SOLO ALL'AMMINISTRATORE CREATORE) -->
         <section id="view-admin-users" class="hidden flex-col gap-6">
             <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1719,24 +1878,23 @@
             }
 
             const newTmId = 'usr-' + Date.now();
-            const allTabs = ['recipes', 'menus', 'menu-engineering', 'comanda', 'extras', 'pantry', 'orders', 'entrate', 'uscite', 'entrate-uscite', 'incidenze-entrate', 'incidenze-uscite', 'assets', 'balance', 'account', 'admin-users'];
-            const staffAllowed = ['comanda', 'menus'];
-            const staffLocked = isAuthenticatedStaffUser();
-
-            if (role === 'owner') {
-                btnOwner.className = 'px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 bg-emerald-600 text-white shadow';
-                btnStaff.className = 'px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white';
-                banner.classList.add('hidden');
-                if (roleSwitcher) roleSwitcher.classList.remove('hidden');
-                allTabs.forEach(t => {
-                    const el = document.getElementById(`tab-${t}`);
-                    if (!el) return;
-                    if (t === 'admin-users' && !isPlatformCreatorAdmin()) {
-                        el.classList.add('hidden');
-                    } else {
-                        el.classList.remove('hidden');
-                    }
+            const existingMember = state.teamMembers.find(m => (m.email || '').toLowerCase() === email);
+            if (existingMember) {
+                state.currentUserId = existingMember.id;
+            } else {
+                state.teamMembers.push({
+                    id: newTmId,
+                    name: fullName,
+                    email,
+                    password,
+                    role: 'owner',
+                    isPrimary: true
                 });
+                state.currentUserId = newTmId;
+            }
+            if (isPlatformCreatorAdmin()) {
+                state.subscriptionStatus = 'active';
+                state.trialStartedAt = null;
             } else {
                 state.subscriptionStatus = 'trial';
                 state.trialStartedAt = new Date().toISOString();
@@ -2013,7 +2171,7 @@
             const banner = document.getElementById('staff-banner');
             const returnBtn = document.getElementById('staff-return-owner-btn');
             const lockedBadge = document.getElementById('staff-locked-badge');
-            const allTabs = ['recipes', 'menus', 'menu-engineering', 'comanda', 'extras', 'pantry', 'orders', 'entrate', 'uscite', 'entrate-uscite', 'incidenze-entrate', 'incidenze-uscite', 'assets', 'balance', 'account'];
+            const allTabs = ['recipes', 'menus', 'menu-engineering', 'comanda', 'extras', 'pantry', 'orders', 'entrate', 'uscite', 'entrate-uscite', 'incidenze-entrate', 'incidenze-uscite', 'assets', 'balance', 'account', 'admin-users'];
             const staffAllowed = ['comanda', 'menus'];
             const staffLocked = isAuthenticatedStaffUser();
 
@@ -2022,7 +2180,15 @@
                 btnStaff.className = 'px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white';
                 banner.classList.add('hidden');
                 if (roleSwitcher) roleSwitcher.classList.remove('hidden');
-                allTabs.forEach(t => document.getElementById(`tab-${t}`)?.classList.remove('hidden'));
+                allTabs.forEach(t => {
+                    const el = document.getElementById(`tab-${t}`);
+                    if (!el) return;
+                    if (t === 'admin-users' && !isPlatformCreatorAdmin()) {
+                        el.classList.add('hidden');
+                    } else {
+                        el.classList.remove('hidden');
+                    }
+                });
             } else {
                 btnStaff.className = 'px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 bg-indigo-600 text-white shadow';
                 btnOwner.className = 'px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white';
