@@ -201,6 +201,10 @@
                     <i data-lucide="user-check" class="w-4 h-4"></i>
                     <span>Team, Abbonamento & Pagamenti</span>
                 </button>
+                <button id="tab-admin-users" onclick="switchTab('admin-users')" class="hidden border-b-2 border-transparent text-amber-700 hover:text-amber-900 hover:border-amber-400 py-3 px-2.5 text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                    <span>Registro Utenti</span>
+                </button>
             </nav>
 
             <!-- Limite Piano & Reset Demo -->
@@ -369,315 +373,120 @@
             </div>
         </section>
 
-        <!-- VIEW 2B-BIS: AGGIUNTE & EXTRA -->
-        <section id="view-extras" class="hidden flex-col gap-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-                <div class="border-b border-slate-100 pb-3">
-                    <h2 class="text-lg font-bold text-slate-900">Aggiunte & Listino Extra Comande</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        I prodotti caricati a magazzino appaiono automaticamente qui. Imposta il sovrapprezzo (€) per ciascun ingrediente extra, aggiungi nuovi prodotti o rimuovili dalla lista extra senza toccare il magazzino.
+        <!-- VIEW 7: REGISTRO UTENTI (VISIBILE SOLO ALL'AMMINISTRATORE CREATORE) -->
+        <section id="view-admin-users" class="hidden flex-col gap-6">
+            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>Area Riservata Admin Piattaforma</span>
+                    </div>
+                    <h2 class="text-xl font-extrabold">Registro Utenti, Abbonamenti & Pagamenti</h2>
+                    <p class="text-xs text-slate-300 mt-1">
+                        Visibile esclusivamente al tuo account amministratore. Controlla utenti in prova, abbonati attivi, codici ordine PayPal/Shopify, scadenze e dati per campagne marketing.
                     </p>
                 </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <div class="sm:col-span-6 relative">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Aggiungi o Reinserisci Prodotto (Ricerca Intelligente)</label>
-                        <input type="text" id="extra-pick-search" oninput="handleExtraPickSearch(this.value)" onfocus="handleExtraPickSearch(this.value)" placeholder="Digita nome prodotto (es. Mozzarella, Tartufo...)" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                        <div id="extra-pick-dropdown" class="hidden absolute z-40 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
-                    </div>
-                    <div class="sm:col-span-3">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sovrapprezzo (€)</label>
-                        <input type="number" id="extra-add-surcharge" step="0.10" min="0" value="1.50" class="w-full text-sm font-bold border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                    </div>
-                    <div class="sm:col-span-3">
-                        <button type="button" onclick="addProductFromExtras()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm transition h-[38px]">
-                            + Aggiungi Prodotto
-                        </button>
-                    </div>
-                </div>
-
-                <div class="relative">
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Cerca Ingrediente nella Lista Extra</label>
-                    <input type="text" id="extras-search-input" oninput="handleExtrasSmartSearch(this.value)" onfocus="handleExtrasSmartSearch(this.value)" placeholder="Filtra prodotti in lista..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <div id="extras-search-dropdown" class="hidden absolute z-40 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
-                        <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
-                                <th class="py-3 px-4">Prodotto</th>
-                                <th class="py-3 px-4">Sovrapprezzo (€)</th>
-                                <th class="py-3 px-4 text-right">Elimina</th>
-                            </tr>
-                        </thead>
-                        <tbody id="extras-ingredients-body" class="divide-y divide-slate-100"></tbody>
-                    </table>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" onclick="syncAdminRegistryFromCloud()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Aggiorna da Cloud</span>
+                    </button>
+                    <button type="button" onclick="exportUserRegistryCsv()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Esporta CSV (Excel)</span>
+                    </button>
                 </div>
             </div>
-        </section>
 
-        <!-- VIEW 2C: MAGAZZINO -->
-        <section id="view-pantry" class="hidden flex-col gap-6">
-            <div id="warehouse-kpi-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            <!-- KPI Sintetici Utenti -->
+            <div id="admin-users-kpi" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                <h2 class="text-lg font-bold text-slate-900">Aggiungi Prodotto a Magazzino</h2>
-                <p class="text-xs text-slate-500 mt-0.5 mb-4">Inserisci materie prime Food, Drink o Non Alimentare con relativo Fornitore per confrontare i prezzi e scaricare dalle comande.</p>
-                <form onsubmit="addIngredient(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <!-- Inserimento / Aggiornamento Rapido Utente & Pagamento -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+                <h3 class="font-bold text-slate-900 text-base">Aggiungi o Aggiorna Record Utente / Pagamento</h3>
+                <form onsubmit="saveAdminRegistryEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Prodotto *</label>
-                        <input type="text" id="ing-name" required placeholder="es. Gin Tanqueray London Dry" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                        <label class="block font-semibold text-slate-700 mb-1">Nome & Cognome *</label>
+                        <input type="text" id="reg-name" required placeholder="es. Luca Verdi" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Fornitore *</label>
-                        <input type="text" id="ing-supplier" required placeholder="es. Drink Distribuzione" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                        <label class="block font-semibold text-slate-700 mb-1">Locale / Azienda</label>
+                        <input type="text" id="reg-org" placeholder="es. Bistrot Centrale" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label>
-                        <select id="ing-category" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                            <option value="Food">Food</option>
-                            <option value="Drink">Drink</option>
-                            <option value="Non Alimentare">Non Alimentare</option>
+                        <label class="block font-semibold text-slate-700 mb-1">Email *</label>
+                        <input type="email" id="reg-email" required placeholder="luca@locale.it" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Telefono / WhatsApp</label>
+                        <input type="tel" id="reg-phone" placeholder="+39 333 ..." class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Stato Account</label>
+                        <select id="reg-status" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                            <option value="trial">Prova 3 Giorni</option>
+                            <option value="active">Abbonato Attivo</option>
+                            <option value="expired">Scaduto / Non Pagante</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Unità di Misura</label>
-                        <select id="ing-unit" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                            <option value="kg">kg (al chilo)</option>
-                            <option value="L">L (al litro)</option>
-                            <option value="pz">pz (al pezzo)</option>
+                        <label class="block font-semibold text-slate-700 mb-1">Piano Scelto</label>
+                        <select id="reg-plan" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                            <option value="base_annual">BASE (€199/anno)</option>
+                            <option value="pro_annual">PRO+ (€349/anno)</option>
+                            <option value="scale_annual">PRO+ PREMIUM (€699/anno)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Prezzo Netto IVA (€) *</label>
-                        <input type="number" id="ing-price" step="0.01" min="0.01" required placeholder="es. 22.00" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Giacenza Iniziale</label>
-                        <input type="number" id="ing-stock" step="0.1" min="0" value="5" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Scorta Minima Alert</label>
-                        <input type="number" id="ing-min-stock" step="0.1" min="0" value="1" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                    </div>
-                    <div class="flex gap-2 items-end">
-                        <div class="w-24">
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Scarto %</label>
-                            <input type="number" id="ing-waste" step="1" min="0" max="90" value="0" class="w-full text-sm border border-slate-300 rounded-xl px-2.5 py-2 bg-white">
+                        <label class="block font-semibold text-slate-700 mb-1">Canale & Codice Ordine</label>
+                        <div class="flex gap-1.5">
+                            <select id="reg-channel" class="w-24 border border-slate-300 rounded-xl px-2 py-2 bg-white">
+                                <option value="PayPal">PayPal</option>
+                                <option value="Shopify">Shopify</option>
+                                <option value="Bonifico">Bonifico</option>
+                                <option value="Altro">Altro</option>
+                            </select>
+                            <input type="text" id="reg-order-code" placeholder="Cod. Ordine" class="flex-1 border border-slate-300 rounded-xl px-2.5 py-2 bg-white">
                         </div>
-                        <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-sm transition h-[38px]">
-                            + Aggiungi
+                    </div>
+                    <div class="flex gap-1.5 items-end">
+                        <div class="flex-1">
+                            <label class="block font-semibold text-slate-700 mb-1">Data Pagamento</label>
+                            <input type="date" id="reg-paid-date" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 bg-white">
+                        </div>
+                        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-xl h-[34px] shrink-0">
+                            + Salva
                         </button>
                     </div>
                 </form>
             </div>
 
+            <!-- Tabella Filtri & Elenco Completo -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-2 flex-1">
-                        <input type="text" id="pantry-search" oninput="renderPantry()" placeholder="Filtra per prodotto o fornitore..." class="text-sm border border-slate-300 rounded-xl px-3 py-2 w-full sm:w-64">
-                        <select id="pantry-cat-filter" onchange="renderPantry()" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                            <option value="all">Tutte le categorie</option>
-                            <option value="Food">Food</option>
-                            <option value="Drink">Drink</option>
-                            <option value="Non Alimentare">Non Alimentare</option>
-                        </select>
+                    <input type="text" id="admin-users-search" oninput="renderAdminUsersView()" placeholder="Cerca per nome, email, locale o codice ordine..." class="text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2 w-full sm:w-80">
+                    <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                        <button type="button" id="au-filter-all" onclick="setAdminUsersFilter('all')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white">Tutti</button>
+                        <button type="button" id="au-filter-active" onclick="setAdminUsersFilter('active')" class="px-3 py-1.5 rounded-lg text-slate-600">Paganti</button>
+                        <button type="button" id="au-filter-trial" onclick="setAdminUsersFilter('trial')" class="px-3 py-1.5 rounded-lg text-slate-600">In Prova</button>
+                        <button type="button" id="au-filter-expired" onclick="setAdminUsersFilter('expired')" class="px-3 py-1.5 rounded-lg text-slate-600">Scaduti</button>
                     </div>
-                    <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="pantry-low-stock" onchange="renderPantry()" class="rounded border-slate-300 text-emerald-600">
-                        <span>Mostra solo sotto scorta</span>
-                    </label>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
-                                <th class="py-3 px-4">Prodotto & Fornitore</th>
-                                <th class="py-3 px-4">Giacenza</th>
-                                <th class="py-3 px-4">Prezzo Acquisto Netto</th>
-                                <th class="py-3 px-4">Scarto %</th>
-                                <th class="py-3 px-4">Costo Reale & Valore</th>
-                                <th class="py-3 px-4 text-right">Movimenti</th>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 uppercase">
+                                <th class="py-3 px-4">Utente & Locale</th>
+                                <th class="py-3 px-4">Contatti (Email / Tel)</th>
+                                <th class="py-3 px-4">Stato</th>
+                                <th class="py-3 px-4">Piano & Importo</th>
+                                <th class="py-3 px-4">Pagamento & Codice Ordine</th>
+                                <th class="py-3 px-4">Scadenza</th>
+                                <th class="py-3 px-4 text-right">Azioni</th>
                             </tr>
                         </thead>
-                        <tbody id="pantry-table-body" class="divide-y divide-slate-100"></tbody>
+                        <tbody id="admin-users-tbody" class="divide-y divide-slate-100"></tbody>
                     </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- VIEW 6: TEAM, ABBONAMENTO ANNUALE & PAGAMENTI (PAYPAL / SHOPIFY) -->
-        <section id="view-account" class="hidden flex-col gap-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div>
-                            <h2 class="text-lg font-bold text-slate-900">Gestione Utenti & Posti Abbonamento (Team)</h2>
-                            <p class="text-xs text-slate-500">Disponibile dopo l'attivazione di un abbonamento: crea o elimina accessi personali (Email + Password) per altri Titolari e Staff nei limiti del piano attivo. Ogni utente accede dal proprio telefono, tablet o PC.</p>
-                        </div>
-                        <div id="team-seats-counter" class="text-xs font-bold bg-slate-900 text-white px-3 py-1.5 rounded-xl shrink-0"></div>
-                    </div>
-
-                    <form onsubmit="addTeamMember(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nome & Cognome *</label>
-                            <input type="text" id="tm-name" required placeholder="es. Giulia Bianchi" class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Email Accesso *</label>
-                            <input type="email" id="tm-email" required placeholder="giulia@locale.it" class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Password *</label>
-                            <input type="text" id="tm-password" required placeholder="Min. 6 car." class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Ruolo *</label>
-                            <select id="tm-role" class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-2.5 py-2 bg-white">
-                                <option value="staff">Staff (Comande & Menu)</option>
-                                <option value="owner">Titolare / Admin (Accesso Totale)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-sm transition h-[38px]">
-                                + Crea Utente
-                            </button>
-                        </div>
-                    </form>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                            <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 uppercase">
-                                    <th class="py-2.5 px-3">Utente</th>
-                                    <th class="py-2.5 px-3">Email & Password</th>
-                                    <th class="py-2.5 px-3">Ruolo</th>
-                                    <th class="py-2.5 px-3 text-right">Azioni</th>
-                                </tr>
-                            </thead>
-                            <tbody id="team-members-body" class="divide-y divide-slate-100"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-5 space-y-6">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                        <h2 class="text-base font-bold text-slate-900 mb-1">Registrazione Gestore / Titolare Acquisto</h2>
-                        <p class="text-xs text-slate-500 mb-3">Chi sottoscrive l'abbonamento (anche un dipendente) sceglie il proprio ruolo operativo e gestisce gli accessi del team. P.IVA facoltativa.</p>
-
-                        <form onsubmit="saveUserProfile(event)" class="space-y-3 text-sm">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nome *</label>
-                                    <input type="text" id="acc-firstname" required class="w-full border border-slate-300 rounded-xl px-3 py-2">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Cognome *</label>
-                                    <input type="text" id="acc-lastname" required class="w-full border border-slate-300 rounded-xl px-3 py-2">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ruolo Operativo Gestore *</label>
-                                    <select id="acc-manager-role" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                                        <option value="Titolare / Proprietario">Titolare / Proprietario</option>
-                                        <option value="Direttore / Manager">Direttore / Manager</option>
-                                        <option value="Chef / Capo Cucina">Chef / Capo Cucina</option>
-                                        <option value="Bar Manager / Dipendente">Bar Manager / Dipendente</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Telefono *</label>
-                                    <input type="tel" id="acc-phone" required class="w-full border border-slate-300 rounded-xl px-3 py-2">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
-                                    <input type="email" id="acc-email" required class="w-full border border-slate-300 rounded-xl px-3 py-2">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Partita IVA (Facoltativa)</label>
-                                    <input type="text" id="acc-vat" placeholder="Opzionale se lavoratore" class="w-full border border-slate-300 rounded-xl px-3 py-2">
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Indirizzo / Via *</label>
-                                <input type="text" id="acc-address" required class="w-full border border-slate-300 rounded-xl px-3 py-2">
-                            </div>
-                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition">
-                                Salva Dati Gestore
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-bold text-sm">Test Accesso Utente (Telefono / Tablet / PC)</h3>
-                            <span id="current-logged-badge" class="text-[11px] bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full font-semibold">Connesso</span>
-                        </div>
-                        <p class="text-xs text-slate-300">Prova ad accedere con le credenziali di un Titolare o di un membro dello Staff creato qui a sinistra.</p>
-                        <form onsubmit="loginAsTeamMember(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <input type="email" id="login-test-email" required placeholder="Email utente..." class="text-xs text-slate-900 rounded-xl px-3 py-2 bg-white">
-                            <input type="password" id="login-test-password" required placeholder="Password..." class="text-xs text-slate-900 rounded-xl px-3 py-2 bg-white">
-                            <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs py-2 px-3 rounded-xl transition">
-                                Accedi come Utente
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-base">Configurazione Piani Annuali & Limiti Utenti</h3>
-                            <p class="text-xs text-slate-500">Seleziona il piano annuale adatto al tuo locale (le tariffe e i limiti sono configurati dall'amministratore).</p>
-                        </div>
-                        <span id="active-plan-label" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0">Piano Attivo</span>
-                    </div>
-                    <div id="annual-plans-list" class="space-y-3"></div>
-                </div>
-
-                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-base">Pagamento & Attivazione Abbonamento</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Registrati o accedi col tuo account prima di pagare, così il piano annuale verrà collegato automaticamente alla tua email.</p>
-                    </div>
-
-                    <div id="checkout-summary-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"></div>
-
-                    <div class="space-y-2.5">
-                        <button type="button" onclick="startSubscriptionCheckout('paypal')" class="w-full bg-[#0070ba] hover:bg-[#005ea6] text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-                            <i data-lucide="wallet" class="w-4 h-4"></i>
-                            <span>Paga Abbonamento con PayPal / Carta</span>
-                        </button>
-                        <button type="button" onclick="startSubscriptionCheckout('shopify')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                            <span>Acquista Abbonamento su Shopify</span>
-                        </button>
-                    </div>
-
-                    <div class="pt-3 border-t border-slate-100 space-y-2">
-                        <label class="block text-xs font-bold text-slate-700">Hai già acquistato su Shopify? Inserisci il numero ordine:</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="shopify-order-code" placeholder="es. #1048 o #SHOP-1048" class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2">
-                            <select id="shopify-plan-select" class="text-xs sm:text-sm border border-slate-300 rounded-xl px-2.5 py-2 bg-white"></select>
-                            <button type="button" onclick="activateShopifyOrder()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
-                                Attiva
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Configurazione Link Reali PayPal & Shopify per Piano (Visibile solo all'Amministratore Creatore) -->
-                    <details id="admin-payment-links-panel" class="hidden pt-3 border-t border-slate-100 text-xs">
-                        <summary class="cursor-pointer font-bold text-slate-700 hover:text-emerald-700 select-none">
-                            Configura Link Pagamento Reali (PayPal & Shopify)
-                        </summary>
-                        <div id="payment-links-config-box" class="mt-3 space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
-                    </details>
                 </div>
             </div>
         </section>
@@ -1034,6 +843,32 @@
         </section>
 
     </main>
+
+    <!-- FOOTER LEGALE OBBLIGATORIO (Dati Fiscali, Privacy, Cookie, Termini) -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 py-5 px-4 sm:px-6 lg:px-8 mt-8 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div class="text-center sm:text-left">
+                <span class="font-bold text-slate-200">FoodMargin Pro</span> — Business &amp; Strategy Consultant •
+                <span class="text-slate-300 font-semibold">P.IVA 01403680885</span> •
+                <span>Email: stepitino812@gmail.com</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 font-semibold">
+                <button type="button" onclick="openLegalModal('privacy')" class="hover:text-emerald-400 transition">Privacy Policy</button>
+                <button type="button" onclick="openLegalModal('cookies')" class="hover:text-emerald-400 transition">Cookie Policy</button>
+                <button type="button" onclick="openLegalModal('terms')" class="hover:text-emerald-400 transition">Termini e Condizioni</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALE DOCUMENTI LEGALI -->
+    <div id="legal-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative my-8 space-y-4">
+            <button type="button" onclick="closeLegalModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="legal-modal-content" class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed max-h-[70vh] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
 
     <!-- MODALE RIPRISTINO DEMO -->
     <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1411,6 +1246,8 @@
             assets: [],
             annualPlans: [],
             teamMembers: [],
+            userRegistry: [],
+            adminUsersFilter: 'all',
             extraTiers: [],
             selectedExtraPickId: '',
             selectedExtraPickName: '',
@@ -1497,6 +1334,7 @@
                             paypalUrl: (p.paypalUrl && p.paypalUrl.trim()) ? p.paypalUrl.trim() : (DEFAULT_ANNUAL_PLANS[idx]?.paypalUrl || '')
                         })) : JSON.parse(JSON.stringify(DEFAULT_ANNUAL_PLANS)),
                         teamMembers: mergedMembers,
+                        userRegistry: Array.isArray(parsed.userRegistry) ? parsed.userRegistry : [],
                         currentUserId: parsed.currentUserId || 'usr-visitor',
                         subscriptionStatus: parsed.subscriptionStatus || 'visitor',
                         trialStartedAt: parsed.trialStartedAt || null,
@@ -1564,6 +1402,7 @@
                 assets: state.assets,
                 annualPlans: state.annualPlans,
                 teamMembers: state.teamMembers,
+                userRegistry: state.userRegistry,
                 extraTiers: state.extraTiers,
                 currentUserId: state.currentUserId,
                 subscriptionStatus: state.subscriptionStatus,
@@ -1855,20 +1694,49 @@
             state.userProfile.managerRole = managerTitle;
             state.userProfile.email = email;
 
-            const newTmId = 'usr-' + Date.now();
-            state.teamMembers = state.teamMembers.filter(m => m.isVisitor);
-            state.teamMembers.push({
-                id: newTmId,
-                name: `${fullName} (${managerTitle})`,
+            if (!Array.isArray(state.userRegistry)) state.userRegistry = [];
+            const trialEndIso = new Date(Date.now() + TRIAL_DURATION_MS).toISOString().slice(0, 10);
+            const existingRegIdx = state.userRegistry.findIndex(u => (u.email || '').toLowerCase() === email);
+            const regPayload = {
+                id: existingRegIdx >= 0 ? state.userRegistry[existingRegIdx].id : ('reg-' + Date.now()),
+                name: fullName,
+                orgName,
+                roleTitle: managerTitle,
                 email,
-                password,
-                role: 'owner',
-                isPrimary: true
-            });
-            state.currentUserId = newTmId;
-            if (isPlatformCreatorAdmin()) {
-                state.subscriptionStatus = 'active';
-                state.trialStartedAt = null;
+                phone: state.userProfile.phone || '',
+                status: isPlatformCreatorAdmin() ? 'active' : 'trial',
+                planId: state.plan || 'base_annual',
+                channel: '',
+                orderCode: '',
+                paidDate: '',
+                expiresAt: isPlatformCreatorAdmin() ? '' : trialEndIso,
+                registeredAt: new Date().toISOString().slice(0, 10)
+            };
+            if (existingRegIdx >= 0) {
+                state.userRegistry[existingRegIdx] = { ...state.userRegistry[existingRegIdx], ...regPayload };
+            } else {
+                state.userRegistry.unshift(regPayload);
+            }
+
+            const newTmId = 'usr-' + Date.now();
+            const allTabs = ['recipes', 'menus', 'menu-engineering', 'comanda', 'extras', 'pantry', 'orders', 'entrate', 'uscite', 'entrate-uscite', 'incidenze-entrate', 'incidenze-uscite', 'assets', 'balance', 'account', 'admin-users'];
+            const staffAllowed = ['comanda', 'menus'];
+            const staffLocked = isAuthenticatedStaffUser();
+
+            if (role === 'owner') {
+                btnOwner.className = 'px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 bg-emerald-600 text-white shadow';
+                btnStaff.className = 'px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 text-slate-300 hover:text-white';
+                banner.classList.add('hidden');
+                if (roleSwitcher) roleSwitcher.classList.remove('hidden');
+                allTabs.forEach(t => {
+                    const el = document.getElementById(`tab-${t}`);
+                    if (!el) return;
+                    if (t === 'admin-users' && !isPlatformCreatorAdmin()) {
+                        el.classList.add('hidden');
+                    } else {
+                        el.classList.remove('hidden');
+                    }
+                });
             } else {
                 state.subscriptionStatus = 'trial';
                 state.trialStartedAt = new Date().toISOString();
@@ -2246,6 +2114,11 @@
                     ? `${planTitle} • Team: ${ownersUsed}/${maxO} Tit. | ${staffUsed}/${maxS} Staff`
                     : (trialMode ? `Prova Gratuita (${formatRemainingTrial(getTrialRemainingMs())})` : 'Visitatore (Sola Lettura)'));
             btnUpgrade.textContent = 'Team & Pagamenti';
+            const adminUsersTab = document.getElementById('tab-admin-users');
+            if (adminUsersTab) {
+                const canSeeAdminUsers = isPlatformCreatorAdmin() && state.role === 'owner';
+                adminUsersTab.classList.toggle('hidden', !canSeeAdminUsers);
+            }
             updateCloudAuthUI();
         }
 
@@ -2579,13 +2452,17 @@
 
         // --- 6. NAVIGAZIONE TAB ---
         function switchTab(tabName) {
+            if (tabName === 'admin-users' && !isPlatformCreatorAdmin()) {
+                showToast('Area riservata esclusivamente all\'amministratore della piattaforma.', 'warning');
+                return;
+            }
             const staffAllowed = ['comanda', 'menus'];
             if (state.role === 'staff' && !staffAllowed.includes(tabName)) {
                 showToast('Accesso riservato al Titolare: i dipendenti possono vedere solo Comanda e Menu.', 'warning');
                 return;
             }
             state.activeTab = tabName;
-            const tabs = ['recipes', 'menus', 'menu-engineering', 'comanda', 'extras', 'pantry', 'orders', 'entrate', 'uscite', 'entrate-uscite', 'incidenze-entrate', 'incidenze-uscite', 'assets', 'balance', 'account'];
+            const tabs = ['recipes', 'menus', 'menu-engineering', 'comanda', 'extras', 'pantry', 'orders', 'entrate', 'uscite', 'entrate-uscite', 'incidenze-entrate', 'incidenze-uscite', 'assets', 'balance', 'account', 'admin-users'];
             tabs.forEach(t => {
                 const view = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`tab-${t}`);
@@ -5828,8 +5705,247 @@
                 renderBalanceView();
             } else if (state.activeTab === 'account') {
                 renderAccountView();
+            } else if (state.activeTab === 'admin-users') {
+                renderAdminUsersView();
             }
             lucide.createIcons();
+        }
+
+        // --- 11. REGISTRO UTENTI (SOLO ADMIN) & MODALI LEGALI ---
+        function setAdminUsersFilter(f) {
+            state.adminUsersFilter = f;
+            renderAdminUsersView();
+        }
+
+        function saveAdminRegistryEntry(e) {
+            e.preventDefault();
+            if (!isPlatformCreatorAdmin()) return;
+            const name = document.getElementById('reg-name').value.trim();
+            const orgName = document.getElementById('reg-org').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const status = document.getElementById('reg-status').value;
+            const planId = document.getElementById('reg-plan').value;
+            const channel = document.getElementById('reg-channel').value;
+            const orderCode = document.getElementById('reg-order-code').value.trim();
+            const paidDate = document.getElementById('reg-paid-date').value;
+
+            let expiresAt = '';
+            if (status === 'active' && paidDate) {
+                const d = new Date(paidDate);
+                d.setFullYear(d.getFullYear() + 1);
+                expiresAt = d.toISOString().slice(0, 10);
+            } else if (status === 'trial') {
+                expiresAt = new Date(Date.now() + TRIAL_DURATION_MS).toISOString().slice(0, 10);
+            }
+
+            if (!Array.isArray(state.userRegistry)) state.userRegistry = [];
+            const idx = state.userRegistry.findIndex(u => (u.email || '').toLowerCase() === email);
+            const record = {
+                id: idx >= 0 ? state.userRegistry[idx].id : ('reg-' + Date.now()),
+                name, orgName, email, phone, status, planId, channel, orderCode, paidDate, expiresAt,
+                registeredAt: idx >= 0 ? (state.userRegistry[idx].registeredAt || new Date().toISOString().slice(0, 10)) : new Date().toISOString().slice(0, 10)
+            };
+            if (idx >= 0) state.userRegistry[idx] = { ...state.userRegistry[idx], ...record };
+            else state.userRegistry.unshift(record);
+
+            e.target.reset();
+            saveState();
+            renderAdminUsersView();
+            showToast(`Record utente "${name}" salvato nel Registro!`, 'success');
+        }
+
+        function deleteAdminRegistryEntry(id) {
+            if (!isPlatformCreatorAdmin()) return;
+            state.userRegistry = (state.userRegistry || []).filter(u => u.id !== id);
+            saveState();
+            renderAdminUsersView();
+            showToast('Voce rimossa dal Registro Utenti.', 'info');
+        }
+
+        async function syncAdminRegistryFromCloud() {
+            if (!isPlatformCreatorAdmin() || !supabaseClient) {
+                showToast('Sincronizzazione Cloud non disponibile in questo momento.', 'warning');
+                return;
+            }
+            const { data, error } = await supabaseClient
+                .from('organization_members')
+                .select('full_name, email, role, manager_title, created_at');
+            if (error || !data) {
+                showToast('Impossibile leggere tutti gli utenti dal Cloud (verifica policy admin RLS su Supabase).', 'warning');
+                return;
+            }
+            if (!Array.isArray(state.userRegistry)) state.userRegistry = [];
+            data.forEach(m => {
+                const em = (m.email || '').toLowerCase();
+                if (!em) return;
+                if (!state.userRegistry.some(u => (u.email || '').toLowerCase() === em)) {
+                    state.userRegistry.unshift({
+                        id: 'reg-' + Date.now() + Math.random().toString(16).slice(2, 6),
+                        name: m.full_name || em,
+                        orgName: '',
+                        roleTitle: m.manager_title || m.role,
+                        email: em,
+                        phone: '',
+                        status: 'trial',
+                        planId: 'base_annual',
+                        channel: '',
+                        orderCode: '',
+                        paidDate: '',
+                        expiresAt: '',
+                        registeredAt: (m.created_at || '').slice(0, 10)
+                    });
+                }
+            });
+            saveState();
+            renderAdminUsersView();
+            showToast('Registro Utenti aggiornato dal Cloud!', 'success');
+        }
+
+        function exportUserRegistryCsv() {
+            if (!isPlatformCreatorAdmin()) return;
+            const list = state.userRegistry || [];
+            const header = ['Nome', 'Locale', 'Email', 'Telefono', 'Stato', 'Piano', 'Canale', 'Codice Ordine', 'Data Pagamento', 'Scadenza', 'Registrato il'];
+            const rows = list.map(u => [
+                u.name || '', u.orgName || '', u.email || '', u.phone || '',
+                u.status || '', u.planId || '', u.channel || '', u.orderCode || '',
+                u.paidDate || '', u.expiresAt || '', u.registeredAt || ''
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
+            const csv = [header.join(';'), ...rows].join('\n');
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `registro-utenti-foodmargin-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV esportato per Excel / Marketing!', 'success');
+        }
+
+        function renderAdminUsersView() {
+            if (!isPlatformCreatorAdmin()) return;
+            const list = state.userRegistry || [];
+            const q = (document.getElementById('admin-users-search')?.value || '').trim().toLowerCase();
+
+            ['all', 'active', 'trial', 'expired'].forEach(f => {
+                const btn = document.getElementById(`au-filter-${f}`);
+                if (btn) {
+                    btn.className = state.adminUsersFilter === f
+                        ? 'px-3 py-1.5 rounded-lg bg-slate-900 text-white'
+                        : 'px-3 py-1.5 rounded-lg text-slate-600';
+                }
+            });
+
+            const countActive = list.filter(u => u.status === 'active').length;
+            const countTrial = list.filter(u => u.status === 'trial').length;
+            const countExpired = list.filter(u => u.status === 'expired').length;
+            const estRevenue = list.filter(u => u.status === 'active').reduce((sum, u) => {
+                const p = state.annualPlans.find(pl => pl.id === u.planId);
+                return sum + (p ? Number(p.priceAnnual) : 0);
+            }, 0);
+
+            const kpiEl = document.getElementById('admin-users-kpi');
+            if (kpiEl) {
+                kpiEl.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500">Totale Utenti Registrati</span>
+                        <div class="text-2xl font-extrabold text-slate-900 mt-1">${list.length}</div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-4 shadow-sm">
+                        <span class="text-xs font-bold text-emerald-800">Abbonati Attivi (Paganti)</span>
+                        <div class="text-2xl font-extrabold text-emerald-900 mt-1">${countActive}</div>
+                    </div>
+                    <div class="bg-sky-50 rounded-2xl border border-sky-200 p-4 shadow-sm">
+                        <span class="text-xs font-bold text-sky-800">Utenti in Prova (3 gg)</span>
+                        <div class="text-2xl font-extrabold text-sky-900 mt-1">${countTrial}</div>
+                    </div>
+                    <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-300">Ricavo Annuale Registrato</span>
+                        <div class="text-2xl font-extrabold text-emerald-400 mt-1">${formatEuro(estRevenue)}</div>
+                    </div>
+                `;
+            }
+
+            const filtered = list.filter(u => {
+                const matchFilter = state.adminUsersFilter === 'all' || u.status === state.adminUsersFilter;
+                const matchQ = !q || [u.name, u.orgName, u.email, u.orderCode, u.phone].some(v => (v || '').toLowerCase().includes(q));
+                return matchFilter && matchQ;
+            });
+
+            const tbody = document.getElementById('admin-users-tbody');
+            if (tbody) {
+                tbody.innerHTML = filtered.map(u => {
+                    const p = state.annualPlans.find(pl => pl.id === u.planId) || { name: u.planId || '-', priceAnnual: 0 };
+                    const stBadge = u.status === 'active'
+                        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Abbonato</span>'
+                        : u.status === 'trial'
+                            ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">Prova 3 gg</span>'
+                            : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Scaduto</span>';
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4">
+                                <div class="font-bold text-slate-900">${u.name || '-'}</div>
+                                <div class="text-[11px] text-slate-500">${u.orgName || 'Locale non indicato'}</div>
+                            </td>
+                            <td class="py-3 px-4 text-xs">
+                                <div class="font-mono text-slate-800">${u.email}</div>
+                                <div class="text-slate-500">${u.phone || 'Tel. non inserito'}</div>
+                            </td>
+                            <td class="py-3 px-4">${stBadge}</td>
+                            <td class="py-3 px-4 text-xs">
+                                <div class="font-bold text-slate-900">${p.name}</div>
+                                <div class="text-emerald-700 font-semibold">${p.priceAnnual ? formatEuro(p.priceAnnual) + '/anno' : ''}</div>
+                            </td>
+                            <td class="py-3 px-4 text-xs">
+                                <div class="font-semibold text-slate-800">${u.orderCode ? `${u.channel || ''} #${u.orderCode}` : '—'}</div>
+                                <div class="text-slate-500">${u.paidDate ? `Pagato il: ${u.paidDate}` : ''}</div>
+                            </td>
+                            <td class="py-3 px-4 text-xs font-mono text-slate-700">${u.expiresAt || '—'}</td>
+                            <td class="py-3 px-4 text-right">
+                                <button type="button" onclick="deleteAdminRegistryEntry('${u.id}')" class="text-slate-400 hover:text-rose-600 p-1">
+                                    <i data-lucide="trash-2" class="w-4 h-4 inline"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('') || `<tr><td colspan="7" class="py-6 text-center text-xs text-slate-400">Nessun utente nel registro per i filtri selezionati.</td></tr>`;
+            }
+            lucide.createIcons();
+        }
+
+        function openLegalModal(type) {
+            const modal = document.getElementById('legal-modal');
+            const content = document.getElementById('legal-modal-content');
+            if (!modal || !content) return;
+
+            if (type === 'privacy') {
+                content.innerHTML = `
+                    <h3 class="text-lg font-extrabold text-slate-900">Informativa Privacy (GDPR - Reg. UE 2016/679)</h3>
+                    <p><strong>Titolare del trattamento:</strong> Business &amp; Strategy Consultant — P.IVA <strong>01403680885</strong> — Email: <strong>stepitino812@gmail.com</strong>.</p>
+                    <p><strong>Dati trattati:</strong> dati anagrafici e di contatto (nome, cognome, email, telefono, nome locale, P.IVA facoltativa) e riferimenti degli ordini di abbonamento gestiti tramite PayPal o Shopify.</p>
+                    <p><strong>Finalità:</strong> attivazione della prova gratuita, erogazione e supporto del servizio FoodMargin Pro, gestione amministrativa/fiscale e comunicazioni informative o commerciali solo previo consenso espresso.</p>
+                    <p><strong>Diritti dell'interessato:</strong> è possibile richiedere accesso, rettifica o cancellazione dei propri dati scrivendo a <strong>stepitino812@gmail.com</strong>.</p>
+                `;
+            } else if (type === 'cookies') {
+                content.innerHTML = `
+                    <h3 class="text-lg font-extrabold text-slate-900">Cookie Policy</h3>
+                    <p><strong>FoodMargin Pro</strong> utilizza esclusivamente <strong>tecnologie di archiviazione tecnica locale</strong> (<code>localStorage</code> del browser e token di sessione autenticati di Supabase) strettamente necessarie al funzionamento del gestionale e al mantenimento della sessione.</p>
+                    <p>Non vengono utilizzati cookie di profilazione pubblicitaria di terze parti. I fornitori esterni di pagamento (PayPal / Shopify) applicano le proprie informative cookie al momento del checkout.</p>
+                `;
+            } else {
+                content.innerHTML = `
+                    <h3 class="text-lg font-extrabold text-slate-900">Termini e Condizioni di Servizio</h3>
+                    <p><strong>Fornitore:</strong> Business &amp; Strategy Consultant — P.IVA <strong>01403680885</strong>.</p>
+                    <p><strong>Prova Gratuita &amp; Abbonamenti:</strong> la registrazione abilita una prova gratuita di 3 giorni. I piani annuali (BASE, PRO+, PRO+ PREMIUM) definiscono il numero massimo di account Titolare e Staff attivabili. I pagamenti vengono elaborati in modo sicuro tramite PayPal o Shopify.</p>
+                    <p><strong>Limitazione di responsabilità:</strong> i calcoli di Food/Drink Cost, Cash Flow e imposte (INPS, IRPEF, IRES, IRAP) sono strumenti di supporto gestionale e non sostituiscono la consulenza fiscale ufficiale del commercialista.</p>
+                `;
+            }
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeLegalModal() {
+            document.getElementById('legal-modal')?.classList.add('hidden');
         }
 
         window.addEventListener('DOMContentLoaded', initApp);
